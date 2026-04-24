@@ -37,6 +37,7 @@ __pycache__/
 
 # Backup files
 *.bak*
+*.lck*
 
 #Virtual environment
 .venv
