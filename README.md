@@ -1,7 +1,5 @@
 # NTUA ECE SAAS 2026 PROJECT
 
-## TEAM (XX)
+## TEAM 22
 
-Περιγραφή - οδηγίες
-
-Περιέχονται φάκελοι για 15 microservices. Ο αριθμός είναι εντελώς ενδεικτικός. Δημιουργήστε ακριβώς όσα απαιτούνται από τη λύση σας.
+Monorepo entry point that ties together the frontend, gateway, backend services, shared contracts, docs, tests, scripts, and infrastructure.
