@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Auth Token (JWT) claims schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "iss": { "type": "string", "description": "Issuer identifier (accounts service URL or id)" },
+    "sub": { "type": "string", "description": "Subject (user id or service principal)" },
+    "aud": { "oneOf": [{"type":"string"}, {"type":"array", "items": {"type":"string"}}], "description": "Audience(s)" },
+    "iat": { "type": "integer", "description": "Issued-at (unix epoch seconds)" },
+    "exp": { "type": "integer", "description": "Expiry (unix epoch seconds)" },
+    "jti": { "type": "string", "description": "JWT ID (unique token identifier)" },
+    "roles": { "type": "array", "items": { "type": "string" }, "description": "RBAC role names assigned to the subject" },
+    "scope": { "type": "string", "description": "OAuth-style scope string (optional)" }
+  },
+  "required": ["iss", "sub", "iat", "exp", "jti", "roles"],
+  "examples": [
+    {
+      "iss": "https://accounts.local",
+      "sub": "user:12345",
+      "iat": 1710000000,
+      "exp": 1710003600,
+      "jti": "b3c9f1e2-...",
+      "roles": ["user", "consumer"]
+    }
+  ]
+}

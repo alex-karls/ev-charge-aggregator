@@ -1,7 +1,7 @@
 # 📁 enums
 
 ## 🎯 Purpose
-UserRole and ProviderStatus enums.
+UserRole enum.
 
 ## ⚖️ Architecture Rules & Boundaries
 - **✅ Allowed:** Stable domain states and types.

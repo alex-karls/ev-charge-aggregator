@@ -1,7 +1,7 @@
 # 📁 events
 
 ## 🎯 Purpose
-provider.update payload intent for downstream sync consumers.
+user.registered payload intent for downstream consumers.
 
 ## ⚖️ Architecture Rules & Boundaries
 - **✅ Allowed:** Domain event intent and payload definitions.

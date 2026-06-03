@@ -1,7 +1,7 @@
 # 📁 entities
 
 ## 🎯 Purpose
-Domain entities such as User, Provider, Operator, and Role that enforce identity and registry invariants.
+Domain entities such as User and role identifiers that enforce identity invariants.
 
 ## ⚖️ Architecture Rules & Boundaries
 - **✅ Allowed:** Core entities and aggregates that enforce invariants.

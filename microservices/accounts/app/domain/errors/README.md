@@ -1,7 +1,7 @@
 # 📁 errors
 
 ## 🎯 Purpose
-Identity and registry failures such as duplicate email, invalid provider spec, or unsupported role state.
+Identity failures such as duplicate email or unsupported role state.
 
 ## ⚖️ Architecture Rules & Boundaries
 - **✅ Allowed:** Business rule violations and domain-specific failures.

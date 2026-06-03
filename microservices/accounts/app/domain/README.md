@@ -13,8 +13,6 @@ Pure business core with no framework or database imports. It defines the EV-spec
 
 ## 📄 Key Components
 - `entities/`: Core entities and aggregates.
-- `services/`: Cross-entity business rules.
 - `errors/`: Business rule violations.
 - `events/`: Domain event definitions.
-- `value_objects/`: Immutable domain values.
 - `enums/`: Stable domain states.
