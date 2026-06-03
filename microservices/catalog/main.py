@@ -1,0 +1,32 @@
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+
+from app.api.routes import router
+from app.domain.errors import CatalogError, PointNotFoundError
+from app.infrastructure.scheduling import create_release_expired_scheduler
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    scheduler = create_release_expired_scheduler()
+    scheduler.start()
+    yield
+    scheduler.shutdown()
+
+
+app = FastAPI(title="Catalog Service", version="0.1.0", lifespan=lifespan)
+app.include_router(router)
+
+
+@app.exception_handler(PointNotFoundError)
+async def point_not_found_handler(
+    _request: Request, exc: PointNotFoundError
+) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+
+@app.exception_handler(CatalogError)
+async def catalog_error_handler(_request: Request, exc: CatalogError) -> JSONResponse:
+    return JSONResponse(status_code=400, content={"detail": str(exc)})

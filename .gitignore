@@ -42,3 +42,7 @@ __pycache__/
 #Virtual environment
 .venv
 venv/
+
+#personal file
+draft.md
+microservices/catalog/catalog_draft.md
