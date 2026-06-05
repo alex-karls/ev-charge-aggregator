@@ -114,3 +114,21 @@ Invoke-RestMethod -Uri "http://localhost:8003/reservations/1"
 | `POST` | `/reservations/failed/{id}` | integration |
 
 Bus events published: `reservation.requested`, `reservation.confirmed`, `reservation.failed` — see `shared/contracts/events/`.
+
+---
+
+## Docker (compose)
+
+From repo root (same ports **8003**). Requires `.env` at repo root (`Copy-Item env.example .env`). Compose `environment:` overrides `DATABASE_URL` and RabbitMQ URL for the Docker network.
+
+```powershell
+docker compose up -d --build reservation
+```
+
+Run migrations once inside the container:
+
+```powershell
+docker compose exec reservation alembic upgrade head
+```
+
+Compose sets `DATABASE_URL` → `postgres:5432` and `RESERVATION_RABBITMQ_URL` → `rabbitmq:5672`. Stop local uvicorn first if port 8003 is already in use.

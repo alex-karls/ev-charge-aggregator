@@ -64,6 +64,76 @@ services:
     networks:
       - platform
 
+  catalog:
+    build:
+      context: ./microservices/catalog
+    container_name: ev-catalog
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Europe/Athens}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ev_user}:${POSTGRES_PASSWORD:-ev_pass}@postgres:5432/catalog
+      CATALOG_RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-ev_user}:${RABBITMQ_DEFAULT_PASS:-ev_pass}@rabbitmq:5672/
+      CATALOG_EVENTS_EXCHANGE: ${CATALOG_EVENTS_EXCHANGE:-platform.events}
+      CATALOG_EVENTS_EXCHANGE_TYPE: ${CATALOG_EVENTS_EXCHANGE_TYPE:-topic}
+    ports:
+      - "8002:8002"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - platform
+
+  reservation:
+    build:
+      context: ./microservices/reservation
+    container_name: ev-reservation
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ:-Europe/Athens}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ev_user}:${POSTGRES_PASSWORD:-ev_pass}@postgres:5432/reservation
+      RESERVATION_RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-ev_user}:${RABBITMQ_DEFAULT_PASS:-ev_pass}@rabbitmq:5672/
+      RESERVATION_EVENTS_EXCHANGE: ${RESERVATION_EVENTS_EXCHANGE:-platform.events}
+      RESERVATION_EVENTS_EXCHANGE_TYPE: ${RESERVATION_EVENTS_EXCHANGE_TYPE:-topic}
+    ports:
+      - "8003:8003"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8003/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - platform
+
 networks:
   platform:
     driver: bridge
