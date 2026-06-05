@@ -1,15 +1,16 @@
 # 📁 events
 
 ## 🎯 Purpose
-Consumption of points.snapshot.upserted and reservation.confirmed events to refresh map status.
+Inbound event payloads the catalog consumes: `points.snapshot.upserted`, `reservation.confirmed`.
 
 ## ⚖️ Architecture Rules & Boundaries
-- **✅ Allowed:** Domain event intent and payload definitions.
-- **❌ Forbidden:** Broker transport implementation or queue wiring.
+- **✅ Allowed:** Frozen dataclass payloads (`PointSnapshotUpserted`, `ReservationConfirmed`).
+- **❌ Forbidden:** Broker transport, JSON parsing, or publishing logic.
 
 ## 🔄 Interactions & Data Flow
-- **⬇️ Called By:** `application/use_cases/` when a state change emits an event.
-- **⬇️ Calls Down To:** Shared event schemas and messaging adapters.
+- **⬇️ Called By:** `infrastructure/messaging/` handlers and `application/use_cases/` (`execute(event)`).
+- **⬇️ Calls Down To:** Shared event schemas in `shared/contracts/events/`.
 
 ## 📄 Key Components
-- `README.md`: Event contract notes.
+- `point_snapshot_upserted.py` — integration snapshot fields
+- `reservation_confirmed.py` — `point_id`, `reservation_end_time`

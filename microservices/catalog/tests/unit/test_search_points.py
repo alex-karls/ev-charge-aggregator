@@ -1,16 +1,17 @@
-from app.application.use_cases import PointSearchParams, PointSnapshotInput, UpsertPointSnapshotUseCase
+from app.application.use_cases import PointSearchParams, UpsertPointSnapshotUseCase
+from app.domain.events import PointSnapshotUpserted
 from app.domain.enums import PointStatus
 
 
 def _seed_points(upsert: UpsertPointSnapshotUseCase) -> None:
     upsert.execute(
-        PointSnapshotInput(1, 10, 23.7, 37.9, status="available")
+        PointSnapshotUpserted(1, 10, 23.7, 37.9, status="available")
     )
     upsert.execute(
-        PointSnapshotInput(2, 10, 23.8, 37.95, status="charging")
+        PointSnapshotUpserted(2, 10, 23.8, 37.95, status="charging")
     )
     upsert.execute(
-        PointSnapshotInput(3, 20, 25.0, 40.0, status="available")
+        PointSnapshotUpserted(3, 20, 25.0, 40.0, status="available")
     )
 
 

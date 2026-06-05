@@ -10,7 +10,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-ev_user}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ev_pass}
       POSTGRES_DB: ${POSTGRES_DB:-ev_core}
-      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-accounts}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-accounts,catalog,reservation}
     ports:
       - "5432:5432"
     volumes:

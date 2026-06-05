@@ -4,11 +4,11 @@ from app.application.mocks import InMemoryChargingPointRepository
 from app.application.use_cases import (
     ApplyReservationConfirmedUseCase,
     GetPointByIdUseCase,
-    PointSnapshotInput,
     ReleaseExpiredReservationsUseCase,
     SearchPointsUseCase,
     UpsertPointSnapshotUseCase,
 )
+from app.domain.events import PointSnapshotUpserted
 
 
 @pytest.fixture
@@ -46,8 +46,8 @@ def release_expired_use_case(
 
 
 @pytest.fixture
-def sample_snapshot() -> PointSnapshotInput:
-    return PointSnapshotInput(
+def sample_snapshot() -> PointSnapshotUpserted:
+    return PointSnapshotUpserted(
         point_id=1,
         provider_id=10,
         lon=23.7275,

@@ -1,11 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
 from app.application.use_cases import (
-    PointSnapshotInput,
     ReleaseExpiredReservationsUseCase,
-    ReservationConfirmedInput,
     UpsertPointSnapshotUseCase,
 )
+from app.domain.events import PointSnapshotUpserted, ReservationConfirmed
 from app.domain.enums import PointStatus
 
 
@@ -15,11 +14,11 @@ def test_release_expired_reservations_sets_available(
     repository,
 ):
     upsert_use_case.execute(
-        PointSnapshotInput(1, 10, 23.7, 37.9, status="available")
+        PointSnapshotUpserted(1, 10, 23.7, 37.9, status="available")
     )
     past_end = datetime(2020, 1, 1, 12, 0, tzinfo=timezone.utc)
     reservation_confirmed_use_case.execute(
-        ReservationConfirmedInput(point_id=1, reservation_end_time=past_end)
+        ReservationConfirmed(point_id=1, reservation_end_time=past_end)
     )
 
     release_use_case = ReleaseExpiredReservationsUseCase(repository)
@@ -39,11 +38,11 @@ def test_release_skips_non_expired_reservations(
     repository,
 ):
     upsert_use_case.execute(
-        PointSnapshotInput(2, 10, 23.8, 38.0, status="available")
+        PointSnapshotUpserted(2, 10, 23.8, 38.0, status="available")
     )
     future_end = datetime.now(timezone.utc) + timedelta(hours=5)
     reservation_confirmed_use_case.execute(
-        ReservationConfirmedInput(point_id=2, reservation_end_time=future_end)
+        ReservationConfirmed(point_id=2, reservation_end_time=future_end)
     )
 
     release_use_case = ReleaseExpiredReservationsUseCase(repository)

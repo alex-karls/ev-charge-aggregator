@@ -1,11 +1,21 @@
 # 🛠️ integration_client
 
 ## 🎯 Purpose
-Outbound provider client used when reservations are coordinated with external networks.
 
-## 🚀 How to Use This Directory
-- Keep protocol specifics here.
-- Let use cases call the client, not raw providers.
+**Fire-and-forget HTTP** from reservation → integration after create.
 
-## 📄 Key Files/Subfolders
-- `README.md`: Outbound integration client notes.
+`POST {INTEGRATION_BASE_URL}/reservation_requested` with full reservation JSON runs in a **background thread**. Failures are logged only; `POST /reservations` still returns `requested`.
+
+Integration then calls back:
+
+- `POST /reservations/confirmed/{reservation_id}`
+- `POST /reservations/failed/{reservation_id}`
+
+## Configuration
+
+`INTEGRATION_BASE_URL` (default `http://localhost:8004`).
+
+## 📄 Files
+
+- `http_integration_client.py` — production adapter
+- Port: `application/ports/integration_client.py`

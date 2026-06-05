@@ -1,15 +1,13 @@
 # 📁 events
 
-## 🎯 Purpose
-reservation.requested, reservation.confirmed, and reservation.failed lifecycle events.
+Bus payload types (`shared/contracts/events/*.schema.json`). Each has `to_payload()` for RabbitMQ.
 
-## ⚖️ Architecture Rules & Boundaries
-- **✅ Allowed:** Domain event intent and payload definitions.
-- **❌ Forbidden:** Broker transport implementation or queue wiring.
+| Type | Routing key | Consumers |
+| ---- | ----------- | --------- |
+| `ReservationRequested` | `reservation.requested` | analytics & billing |
+| `ReservationConfirmed` | `reservation.confirmed` | catalog (slim consumer type) |
+| `ReservationFailed` | `reservation.failed` | TBD |
 
-## 🔄 Interactions & Data Flow
-- **⬇️ Called By:** `application/use_cases/` when a state change emits an event.
-- **⬇️ Calls Down To:** Shared event schemas and messaging adapters.
+Built from `Reservation` via `to_requested_event()`, `to_confirmed_event()`, `to_failed_event()`.
 
-## 📄 Key Components
-- `README.md`: Event contract notes.
+Apply use cases only need `reservation_id`; event types are for **publish** after status change.

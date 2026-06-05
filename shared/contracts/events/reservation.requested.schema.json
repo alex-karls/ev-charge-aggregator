@@ -2,6 +2,21 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "reservation.requested",
   "type": "object",
-  "properties": {},
-  "required": []
+  "additionalProperties": false,
+  "properties": {
+    "reservation_id": { "type": "integer", "minimum": 1 },
+    "point_id": { "type": "integer", "minimum": 1 },
+    "provider_id": { "type": "integer", "minimum": 1 },
+    "account_id": { "type": "integer", "minimum": 1 },
+    "reservation_start_time": { "type": "string", "format": "date-time" },
+    "reservation_end_time": { "type": "string", "format": "date-time" }
+  },
+  "required": [
+    "reservation_id",
+    "point_id",
+    "provider_id",
+    "account_id",
+    "reservation_start_time",
+    "reservation_end_time"
+  ]
 }

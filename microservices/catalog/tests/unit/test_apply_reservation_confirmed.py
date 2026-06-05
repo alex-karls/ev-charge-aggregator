@@ -2,11 +2,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from app.application.use_cases import (
-    PointSnapshotInput,
-    ReservationConfirmedInput,
-    UpsertPointSnapshotUseCase,
-)
+from app.application.use_cases import UpsertPointSnapshotUseCase
+from app.domain.events import PointSnapshotUpserted, ReservationConfirmed
 from app.domain.enums import PointStatus
 from app.domain.errors import PointNotFoundError
 
@@ -16,12 +13,12 @@ def test_reservation_confirmed_sets_status_and_reserved_until(
     reservation_confirmed_use_case,
 ):
     upsert_use_case.execute(
-        PointSnapshotInput(10, 3, 23.7, 37.9, status="available")
+        PointSnapshotUpserted(10, 3, 23.7, 37.9, status="available")
     )
     end_time = datetime.now(timezone.utc) + timedelta(hours=2)
 
     point = reservation_confirmed_use_case.execute(
-        ReservationConfirmedInput(point_id=10, reservation_end_time=end_time)
+        ReservationConfirmed(point_id=10, reservation_end_time=end_time)
     )
 
     assert point.status == PointStatus.RESERVED
@@ -33,7 +30,7 @@ def test_reservation_confirmed_raises_when_point_missing(
 ):
     with pytest.raises(PointNotFoundError) as exc_info:
         reservation_confirmed_use_case.execute(
-            ReservationConfirmedInput(
+            ReservationConfirmed(
                 point_id=999,
                 reservation_end_time=datetime.now(timezone.utc),
             )

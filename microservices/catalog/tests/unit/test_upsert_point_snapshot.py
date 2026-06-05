@@ -1,4 +1,5 @@
-from app.application.use_cases import PointSnapshotInput, UpsertPointSnapshotUseCase
+from app.application.use_cases import UpsertPointSnapshotUseCase
+from app.domain.events import PointSnapshotUpserted
 from app.domain.enums import PointStatus
 
 
@@ -15,7 +16,7 @@ def test_upsert_updates_existing_point(upsert_use_case: UpsertPointSnapshotUseCa
     upsert_use_case.execute(sample_snapshot)
 
     updated = upsert_use_case.execute(
-        PointSnapshotInput(
+        PointSnapshotUpserted(
             point_id=1,
             provider_id=10,
             lon=23.7275,
@@ -31,7 +32,7 @@ def test_upsert_updates_existing_point(upsert_use_case: UpsertPointSnapshotUseCa
 
 def test_upsert_unknown_provider_status_becomes_unknown(upsert_use_case: UpsertPointSnapshotUseCase):
     point = upsert_use_case.execute(
-        PointSnapshotInput(
+        PointSnapshotUpserted(
             point_id=2,
             provider_id=10,
             lon=23.0,

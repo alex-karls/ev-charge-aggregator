@@ -1,11 +1,17 @@
 # 🛠️ messaging
 
-## 🎯 Purpose
-Publish/consume implementation for the service event bus.
+## Publishers
 
-## 🚀 How to Use This Directory
-- Map domain events to broker messages here.
-- Keep message schemas aligned with the shared contracts.
+| Class | Role |
+| ----- | ---- |
+| `RabbitMqEventPublisher` | `platform.events` topic exchange (env: `RESERVATION_RABBITMQ_URL`) |
+| `NullEventPublisher` | no-op when `RESERVATION_RABBITMQ_DISABLED=true` |
+| `BackgroundEventPublisher` | fire-and-forget wrapper (used in API) |
 
-## 📄 Key Files/Subfolders
-- `README.md`: Broker integration notes.
+## Routing keys (published by reservation)
+
+- `reservation.requested` — after `POST /reservations`
+- `reservation.confirmed` — after integration callback confirm
+- `reservation.failed` — after integration callback fail
+
+Schemas: `shared/contracts/events/reservation.*.schema.json`

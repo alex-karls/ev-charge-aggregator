@@ -6,7 +6,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 DEFAULT_DATABASE_URL = (
-    "postgresql+psycopg2://catalog:catalog@localhost:5432/catalog"
+    "postgresql+psycopg2://ev_user:ev_pass@localhost:5432/catalog"
 )
 
 

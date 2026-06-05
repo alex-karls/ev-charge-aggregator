@@ -1,0 +1,26 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+
+
+@dataclass(frozen=True, slots=True)
+class ReservationRequested:
+    """Bus payload for reservation.requested (reservation publishes; analytics only)."""
+
+    reservation_id: int
+    point_id: int
+    provider_id: int
+    account_id: int
+    reservation_start_time: datetime
+    reservation_end_time: datetime
+
+    def to_payload(self) -> dict[str, object]:
+        return {
+            "reservation_id": self.reservation_id,
+            "point_id": self.point_id,
+            "provider_id": self.provider_id,
+            "account_id": self.account_id,
+            "reservation_start_time": self.reservation_start_time.isoformat(),
+            "reservation_end_time": self.reservation_end_time.isoformat(),
+        }
