@@ -15,6 +15,7 @@ from .application.use_cases.issue_token import IssueTokenUseCase
 from .application.use_cases.register_consumer import RegisterConsumerUseCase
 from .application.use_cases.register_operator import RegisterOperatorUseCase
 from .application.use_cases.register_provider import RegisterProviderUseCase
+from .config import accounts_events_enabled, operator_signup_open
 from .infrastructure.auth.password_hasher import PasslibPasswordHasher
 from .infrastructure.db.repositories import SqlAlchemyUserRepository
 from .infrastructure.db.session import (
@@ -65,10 +66,9 @@ class AccountsContainer:
 
     @staticmethod
     def _build_event_publisher() -> EventPublisher:
-        try:
-            return RabbitMqEventPublisher.from_env()
-        except Exception:
+        if not accounts_events_enabled():
             return NullEventPublisher()
+        return RabbitMqEventPublisher.from_env()
 
     def register_consumer_use_case(self) -> RegisterConsumerUseCase:
         return RegisterConsumerUseCase(
@@ -83,6 +83,7 @@ class AccountsContainer:
             self.password_hasher,
             self.event_publisher,
             required_secret=os.getenv("ACCOUNTS_OPERATOR_SIGNUP_SECRET"),
+            allow_open_signup=operator_signup_open(),
         )
 
     def register_provider_use_case(self) -> RegisterProviderUseCase:
@@ -96,6 +97,7 @@ class AccountsContainer:
         return GoogleConsumerAuthUseCase(
             self.user_repo,
             self.google_verifier,
+            self.token_service,
             self.event_publisher,
         )
 

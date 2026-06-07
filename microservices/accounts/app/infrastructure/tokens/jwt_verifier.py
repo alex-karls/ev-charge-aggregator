@@ -2,6 +2,7 @@ import os
 
 import jwt
 
+from ...config import validate_jwt_secret
 from ...application.errors import InvalidCredentials, TokenServiceError
 from ...application.interfaces import TokenVerifier
 
@@ -21,8 +22,10 @@ class JwtTokenVerifier(TokenVerifier):
         )
 
     def verify(self, token: str) -> dict:
-        if not self._secret:
-            raise TokenServiceError("ACCOUNTS_JWT_SECRET is required")
+        try:
+            validate_jwt_secret(self._secret)
+        except ValueError as exc:
+            raise TokenServiceError(str(exc)) from exc
         try:
             return jwt.decode(
                 token,

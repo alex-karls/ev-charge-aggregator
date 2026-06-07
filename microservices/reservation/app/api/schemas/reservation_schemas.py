@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime
+from functools import lru_cache
+from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_serializer
 
 from app.domain.entities import Reservation
 from app.domain.enums import ReservationStatus
@@ -19,6 +22,10 @@ class ReservationResponse(BaseModel):
     reservation_start_time: datetime
     reservation_end_time: datetime
     status: ReservationStatus
+
+    @field_serializer("reservation_start_time", "reservation_end_time")
+    def serialize_datetime(self, value: datetime) -> str:
+        return _to_local(value).isoformat()
 
     @classmethod
     def from_entity(cls, reservation: Reservation) -> ReservationResponse:
@@ -45,3 +52,14 @@ class CreateReservationRequest(BaseModel):
     account_id: int
     reservation_start_time: datetime
     reservation_end_time: datetime
+
+
+def _to_local(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=ZoneInfo("UTC"))
+    return value.astimezone(_local_timezone())
+
+
+@lru_cache(maxsize=1)
+def _local_timezone() -> ZoneInfo:
+    return ZoneInfo(os.getenv("TZ", "Europe/Athens"))

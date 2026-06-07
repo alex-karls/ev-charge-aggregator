@@ -6,6 +6,8 @@ from pydantic import BaseModel
 class HealthResponse(BaseModel):
     status: str
     database: str
+    jwt: str
+    events: str
     timestamp: datetime
 
     model_config = {
@@ -14,6 +16,8 @@ class HealthResponse(BaseModel):
                 {
                     "status": "ok",
                     "database": "ok",
+                    "jwt": "ok",
+                    "events": "enabled",
                     "timestamp": "2026-05-30T10:15:30Z",
                 }
             ]

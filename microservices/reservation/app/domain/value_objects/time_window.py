@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import lru_cache
+from zoneinfo import ZoneInfo
 
 from ..errors import InvalidTimeWindowError
 
@@ -30,5 +33,10 @@ class TimeWindow:
 
 def ensure_utc(value: datetime) -> datetime:
     if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
+        return value.replace(tzinfo=_local_timezone()).astimezone(timezone.utc)
     return value.astimezone(timezone.utc)
+
+
+@lru_cache(maxsize=1)
+def _local_timezone() -> ZoneInfo:
+    return ZoneInfo(os.getenv("TZ", "Europe/Athens"))

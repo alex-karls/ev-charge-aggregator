@@ -12,6 +12,7 @@ from .dependencies import (
 from .schemas import (
     ConsumerAccountResponse,
     ConsumerGoogleAuthRequest,
+    ConsumerGoogleAuthResponse,
     ConsumerProfile,
     ConsumerRegisterRequest,
     HealthResponse,
@@ -44,6 +45,7 @@ from ..application.use_cases.register_consumer import RegisterConsumerUseCase
 from ..application.use_cases.register_provider import RegisterProviderUseCase
 from ..application.use_cases.register_operator import RegisterOperatorUseCase
 from ..domain.entities.user import User
+from ..config import accounts_events_status, jwt_config_status
 from ..infrastructure.db.session import check_database_connection
 from ..infrastructure.time import now_local
 
@@ -71,34 +73,26 @@ def _handle_use_case_error(exc: UseCaseError) -> None:
     raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Unhandled error.")
 
 
+def _profile_fields(user: User) -> dict:
+    return {
+        "user_id": user.user_id,
+        "email": user.email,
+        "role": user.role,
+        "full_name": user.full_name,
+        "created_at": user.created_at,
+    }
+
+
 def _to_consumer_profile(user: User) -> ConsumerProfile:
-    return ConsumerProfile(
-        user_id=user.user_id,
-        email=user.email,
-        role=user.role,
-        full_name=user.full_name,
-        created_at=user.created_at,
-    )
+    return ConsumerProfile(**_profile_fields(user))
 
 
 def _to_operator_profile(user: User) -> OperatorProfile:
-    return OperatorProfile(
-        user_id=user.user_id,
-        email=user.email,
-        role=user.role,
-        full_name=user.full_name,
-        created_at=user.created_at,
-    )
+    return OperatorProfile(**_profile_fields(user))
 
 
 def _to_provider_profile(user: User) -> ProviderProfile:
-    return ProviderProfile(
-        user_id=user.user_id,
-        email=user.email,
-        role=user.role,
-        full_name=user.full_name,
-        created_at=user.created_at,
-    )
+    return ProviderProfile(**_profile_fields(user))
 
 
 @health_router.get(
@@ -107,17 +101,23 @@ def _to_provider_profile(user: User) -> ProviderProfile:
     summary="Service health check",
 )
 def get_health() -> HealthResponse:
-    status_value = "ok"
     database_status = "ok"
     try:
         check_database_connection()
     except Exception:
-        status_value = "degraded"
         database_status = "down"
+
+    jwt_status = jwt_config_status()
+    events_status = accounts_events_status()
+    status_value = "ok"
+    if database_status != "ok" or jwt_status != "ok" or events_status == "missing_url":
+        status_value = "degraded"
 
     return HealthResponse(
         status=status_value,
         database=database_status,
+        jwt=jwt_status,
+        events=events_status,
         timestamp=now_local(),
     )
 
@@ -142,20 +142,26 @@ def register_consumer(
 
 @consumer_router.post(
     "/google",
-    response_model=ConsumerAccountResponse,
+    response_model=ConsumerGoogleAuthResponse,
     status_code=status.HTTP_201_CREATED,
     summary="Register or sign in with Google OAuth",
 )
 def google_signin(
     payload: ConsumerGoogleAuthRequest,
     use_case: GoogleConsumerAuthUseCase = Depends(get_google_consumer_auth_use_case),
-) -> ConsumerAccountResponse:
+) -> ConsumerGoogleAuthResponse:
     """Registers or signs in a consumer using a Google ID token."""
     try:
-        result = use_case.execute(payload.id_token, payload.email or "", payload.full_name)
+        result = use_case.execute(payload.id_token)
     except UseCaseError as exc:
         _handle_use_case_error(exc)
-    return ConsumerAccountResponse(user=_to_consumer_profile(result.user), is_new=result.is_new)
+    return ConsumerGoogleAuthResponse(
+        user=_to_consumer_profile(result.user),
+        is_new=result.is_new,
+        access_token=result.access_token,
+        expires_in=result.expires_in,
+        claims=TokenClaims(**result.claims),
+    )
 
 
 @auth_router.get(
@@ -254,5 +260,3 @@ router.include_router(auth_router)
 router.include_router(consumer_router)
 router.include_router(provider_router)
 router.include_router(operator_router)
-
-

@@ -35,11 +35,14 @@ class IssueTokenUseCase:
             if not email or not id_token:
                 raise InvalidCredentials("Email and id_token are required.")
             try:
-                self._google_verifier.verify(id_token=id_token, email=email)
+                claims = self._google_verifier.verify(id_token=id_token)
             except GoogleTokenInvalid:
                 raise
             except Exception as exc:
                 raise GoogleTokenInvalid("Google token validation failed.") from exc
+            token_email = claims.get("email")
+            if not isinstance(token_email, str) or token_email.lower() != email.lower():
+                raise GoogleTokenInvalid("Google token email mismatch.")
             user = self._user_repo.get_by_email(email)
             if not user:
                 raise AccountNotFound("Account not found.")

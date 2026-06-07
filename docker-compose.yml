@@ -6,21 +6,40 @@ services:
     container_name: ev-postgres
     restart: unless-stopped
     environment:
-      TZ: ${TZ:-Europe/Athens}
-      POSTGRES_USER: ${POSTGRES_USER:-ev_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ev_pass}
-      POSTGRES_DB: ${POSTGRES_DB:-ev_core}
-      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES:-accounts,catalog,reservation}
+      TZ: ${TZ}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES}
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ev_user} -d ${POSTGRES_DB:-ev_core}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - platform
+
+  postgres-init:
+    image: postgres:16-alpine
+    container_name: ev-postgres-init
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      TZ: ${TZ}
+      POSTGRES_USER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_MULTIPLE_DATABASES: ${POSTGRES_MULTIPLE_DATABASES}
+    volumes:
+      - ./infra/postgres/initdb:/scripts:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sh", "/scripts/01-create-dbs.sh"]
     networks:
       - platform
 
@@ -29,9 +48,9 @@ services:
     container_name: ev-rabbitmq
     restart: unless-stopped
     environment:
-      TZ: ${TZ:-Europe/Athens}
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-ev_user}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-ev_pass}
+      TZ: ${TZ}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
     ports:
       - "5672:5672"
       - "15672:15672"
@@ -53,14 +72,30 @@ services:
     env_file:
       - .env
     environment:
-      TZ: ${TZ:-Europe/Athens}
+      TZ: ${TZ}
+      ACCOUNTS_EVENTS_ENABLED: ${ACCOUNTS_EVENTS_ENABLED}
+      ACCOUNTS_EVENTS_EXCHANGE: ${ACCOUNTS_EVENTS_EXCHANGE}
+      ACCOUNTS_EVENTS_EXCHANGE_TYPE: ${ACCOUNTS_EVENTS_EXCHANGE_TYPE}
+    command: ["sh", "-c", "alembic -c alembic.ini upgrade head && python main.py"]
     ports:
       - "8001:8001"
     depends_on:
-      postgres:
-        condition: service_healthy
+      postgres-init:
+        condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
     networks:
       - platform
 
@@ -72,16 +107,17 @@ services:
     env_file:
       - .env
     environment:
-      TZ: ${TZ:-Europe/Athens}
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ev_user}:${POSTGRES_PASSWORD:-ev_pass}@postgres:5432/catalog
-      CATALOG_RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-ev_user}:${RABBITMQ_DEFAULT_PASS:-ev_pass}@rabbitmq:5672/
-      CATALOG_EVENTS_EXCHANGE: ${CATALOG_EVENTS_EXCHANGE:-platform.events}
-      CATALOG_EVENTS_EXCHANGE_TYPE: ${CATALOG_EVENTS_EXCHANGE_TYPE:-topic}
+      TZ: ${TZ}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/catalog
+      CATALOG_RABBITMQ_URL: ${CATALOG_RABBITMQ_URL}
+      CATALOG_EVENTS_EXCHANGE: ${CATALOG_EVENTS_EXCHANGE}
+      CATALOG_EVENTS_EXCHANGE_TYPE: ${CATALOG_EVENTS_EXCHANGE_TYPE}
+    command: ["sh", "-c", "alembic -c alembic.ini upgrade head && uvicorn main:app --host 0.0.0.0 --port 8002"]
     ports:
       - "8002:8002"
     depends_on:
-      postgres:
-        condition: service_healthy
+      postgres-init:
+        condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
     healthcheck:
@@ -107,16 +143,17 @@ services:
     env_file:
       - .env
     environment:
-      TZ: ${TZ:-Europe/Athens}
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ev_user}:${POSTGRES_PASSWORD:-ev_pass}@postgres:5432/reservation
-      RESERVATION_RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER:-ev_user}:${RABBITMQ_DEFAULT_PASS:-ev_pass}@rabbitmq:5672/
-      RESERVATION_EVENTS_EXCHANGE: ${RESERVATION_EVENTS_EXCHANGE:-platform.events}
-      RESERVATION_EVENTS_EXCHANGE_TYPE: ${RESERVATION_EVENTS_EXCHANGE_TYPE:-topic}
+      TZ: ${TZ}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/reservation
+      RESERVATION_RABBITMQ_URL: ${RESERVATION_RABBITMQ_URL}
+      RESERVATION_EVENTS_EXCHANGE: ${RESERVATION_EVENTS_EXCHANGE}
+      RESERVATION_EVENTS_EXCHANGE_TYPE: ${RESERVATION_EVENTS_EXCHANGE_TYPE}
+    command: ["sh", "-c", "alembic -c alembic.ini upgrade head && uvicorn main:app --host 0.0.0.0 --port 8003"]
     ports:
       - "8003:8003"
     depends_on:
-      postgres:
-        condition: service_healthy
+      postgres-init:
+        condition: service_completed_successfully
       rabbitmq:
         condition: service_healthy
     healthcheck:
@@ -131,6 +168,46 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+    networks:
+      - platform
+
+  gateway:
+    build:
+      context: ./gateway
+    container_name: ev-gateway
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ}
+      GATEWAY_HOST: 0.0.0.0
+      GATEWAY_PORT: 8080
+      ACCOUNTS_BASE_URL: ${ACCOUNTS_BASE_URL}
+      CATALOG_BASE_URL: ${CATALOG_BASE_URL}
+      RESERVATION_BASE_URL: ${RESERVATION_BASE_URL}
+      INTEGRATION_BASE_URL: ${INTEGRATION_BASE_URL}
+      ANALYTICS_BILLING_BASE_URL: ${ANALYTICS_BILLING_BASE_URL}
+    ports:
+      - "${GATEWAY_PORT}:8080"
+    depends_on:
+      accounts:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+      reservation:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health/live')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks:
       - platform
 

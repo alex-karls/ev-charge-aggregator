@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import os
 from datetime import datetime
+from functools import lru_cache
+from zoneinfo import ZoneInfo
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_serializer
 
 from app.domain.entities import ChargingPoint
 
@@ -26,6 +29,12 @@ class PointResponse(BaseModel):
     last_update: datetime | None = None
     catalog_id: int | None = None
     reserved_until: datetime | None = None
+
+    @field_serializer("last_update", "reserved_until")
+    def serialize_datetime(self, value: datetime | None) -> str | None:
+        if value is None:
+            return None
+        return _to_local(value).isoformat()
 
     @classmethod
     def from_entity(cls, point: ChargingPoint) -> PointResponse:
@@ -58,3 +67,14 @@ class HealthResponse(BaseModel):
 
 class ErrorResponse(BaseModel):
     detail: str
+
+
+def _to_local(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=ZoneInfo("UTC"))
+    return value.astimezone(_local_timezone())
+
+
+@lru_cache(maxsize=1)
+def _local_timezone() -> ZoneInfo:
+    return ZoneInfo(os.getenv("TZ", "Europe/Athens"))

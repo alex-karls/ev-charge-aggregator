@@ -4,6 +4,7 @@ from .health import HealthResponse
 from .consumer import (
     ConsumerAccountResponse,
     ConsumerGoogleAuthRequest,
+    ConsumerGoogleAuthResponse,
     ConsumerProfile,
     ConsumerRegisterRequest,
 )
@@ -26,6 +27,7 @@ __all__ = [
     "RoleName",
     "ConsumerAccountResponse",
     "ConsumerGoogleAuthRequest",
+    "ConsumerGoogleAuthResponse",
     "ConsumerProfile",
     "ConsumerRegisterRequest",
     "OperatorAccountResponse",

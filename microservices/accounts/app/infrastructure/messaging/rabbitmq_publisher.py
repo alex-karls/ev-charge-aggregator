@@ -17,7 +17,7 @@ class RabbitMqEventPublisher(EventPublisher):
         amqp_url = os.getenv("ACCOUNTS_RABBITMQ_URL")
         if not amqp_url:
             raise ValueError("ACCOUNTS_RABBITMQ_URL is required")
-        exchange = os.getenv("ACCOUNTS_EVENTS_EXCHANGE", "accounts.events")
+        exchange = os.getenv("ACCOUNTS_EVENTS_EXCHANGE", "platform.events")
         exchange_type = os.getenv("ACCOUNTS_EVENTS_EXCHANGE_TYPE", "topic")
         return cls(amqp_url=amqp_url, exchange=exchange, exchange_type=exchange_type)
 

@@ -14,7 +14,7 @@ class OperatorCreateRequest(BaseModel):
     )
     signup_secret: Optional[str] = Field(
         default=None,
-        description="Optional operator signup secret. Required when ACCOUNTS_OPERATOR_SIGNUP_SECRET is set.",
+        description="Operator signup secret. Required unless local/dev open signup is explicitly enabled.",
     )
     full_name: Optional[str] = None
 

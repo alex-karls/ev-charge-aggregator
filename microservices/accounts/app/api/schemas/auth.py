@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List
 
 from pydantic import BaseModel
 
@@ -10,8 +10,6 @@ class TokenClaims(BaseModel):
     exp: int
     jti: str
     roles: List[str]
-    provider_id: Optional[str] = None
-    tenant_id: Optional[str] = None
 
     model_config = {
         "json_schema_extra": {

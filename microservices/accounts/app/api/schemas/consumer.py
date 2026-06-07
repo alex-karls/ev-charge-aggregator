@@ -1,9 +1,10 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from .common import RoleName
+from .auth import TokenClaims
 
 
 class ConsumerRegisterRequest(BaseModel):
@@ -29,20 +30,17 @@ class ConsumerRegisterRequest(BaseModel):
 
 class ConsumerGoogleAuthRequest(BaseModel):
     id_token: str = Field(description="Google ID token from OAuth sign-in flow.")
-    email: Optional[EmailStr] = None
-    full_name: Optional[str] = None
 
-    model_config = {
-        "json_schema_extra": {
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
             "examples": [
                 {
                     "id_token": "eyJhbGciOiJSUzI1NiIs...",
-                    "email": "alice@example.com",
-                    "full_name": "Alice Rivera",
                 }
             ]
-        }
-    }
+        },
+    )
 
 
 class ConsumerProfile(BaseModel):
@@ -83,6 +81,41 @@ class ConsumerAccountResponse(BaseModel):
                         "created_at": "2026-05-30T10:15:30Z",
                     },
                     "is_new": True,
+                }
+            ]
+        }
+    }
+
+
+class ConsumerGoogleAuthResponse(ConsumerAccountResponse):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    claims: TokenClaims
+
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "user": {
+                        "user_id": "usr_01hxy9v1",
+                        "email": "alice@example.com",
+                        "role": "consumer",
+                        "full_name": "Alice Rivera",
+                        "created_at": "2026-05-30T10:15:30Z",
+                    },
+                    "is_new": True,
+                    "access_token": "eyJhbGciOiJIUzI1NiIs...",
+                    "token_type": "bearer",
+                    "expires_in": 3600,
+                    "claims": {
+                        "iss": "accounts",
+                        "sub": "usr_01hxy9v1",
+                        "iat": 1710000000,
+                        "exp": 1710003600,
+                        "jti": "b3c9f1e2-1234-5678-9012-abcdef012345",
+                        "roles": ["consumer"],
+                    },
                 }
             ]
         }

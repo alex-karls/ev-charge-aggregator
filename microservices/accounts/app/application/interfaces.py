@@ -1,4 +1,4 @@
-from typing import Iterable, Optional, Protocol
+from typing import Any, Iterable, Optional, Protocol
 
 from ..domain.entities.user import User
 from ..domain.enums.role import RoleName
@@ -35,8 +35,6 @@ class TokenService(Protocol):
         self,
         subject: str,
         roles: Iterable[str],
-        provider_id: Optional[str] = None,
-        tenant_id: Optional[str] = None,
     ) -> tuple[str, dict, int]:
         ...
 
@@ -47,7 +45,7 @@ class TokenVerifier(Protocol):
 
 
 class GoogleTokenVerifier(Protocol):
-    def verify(self, id_token: str, email: str) -> None:
+    def verify(self, id_token: str) -> dict[str, Any]:
         ...
 
 

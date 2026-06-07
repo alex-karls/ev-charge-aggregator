@@ -20,6 +20,7 @@ class TokenResult:
 @dataclass
 class AuthResult:
     user: User
+    is_new: bool
     access_token: str
     expires_in: int
     claims: Dict[str, Any]

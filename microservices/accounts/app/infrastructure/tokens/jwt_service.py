@@ -4,6 +4,7 @@ from uuid import uuid4
 
 import jwt
 
+from ...config import validate_jwt_secret
 from ...application.errors import TokenServiceError
 from ...application.interfaces import TokenService
 
@@ -34,11 +35,11 @@ class JwtTokenService(TokenService):
         self,
         subject: str,
         roles: list[str],
-        provider_id: str | None = None,
-        tenant_id: str | None = None,
     ) -> tuple[str, dict, int]:
-        if not self._secret:
-            raise TokenServiceError("ACCOUNTS_JWT_SECRET is required")
+        try:
+            validate_jwt_secret(self._secret)
+        except ValueError as exc:
+            raise TokenServiceError(str(exc)) from exc
 
         now = datetime.now(timezone.utc)
         iat = int(now.timestamp())
@@ -53,10 +54,6 @@ class JwtTokenService(TokenService):
             "jti": jti,
             "roles": list(roles),
         }
-        if provider_id:
-            claims["provider_id"] = provider_id
-        if tenant_id:
-            claims["tenant_id"] = tenant_id
 
         token = jwt.encode(claims, self._secret, algorithm=self._algorithm)
         return token, claims, self._ttl_seconds
