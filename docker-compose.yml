@@ -148,6 +148,7 @@ services:
       RESERVATION_RABBITMQ_URL: ${RESERVATION_RABBITMQ_URL}
       RESERVATION_EVENTS_EXCHANGE: ${RESERVATION_EVENTS_EXCHANGE}
       RESERVATION_EVENTS_EXCHANGE_TYPE: ${RESERVATION_EVENTS_EXCHANGE_TYPE}
+      INTEGRATION_BASE_URL: http://integration:8004
     command: ["sh", "-c", "alembic -c alembic.ini upgrade head && uvicorn main:app --host 0.0.0.0 --port 8003"]
     ports:
       - "8003:8003"
