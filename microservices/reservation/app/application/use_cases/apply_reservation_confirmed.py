@@ -6,7 +6,7 @@ from app.domain.errors import ReservationNotFoundError
 
 
 class ApplyReservationConfirmedUseCase:
-    """Transition REQUESTED → CONFIRMED (integration callback by reservation_id)."""
+    """Transition REQUESTED → CONFIRMED (after integration's synchronous answer)."""
 
     def __init__(self, repository: ReservationRepository) -> None:
         self._repository = repository

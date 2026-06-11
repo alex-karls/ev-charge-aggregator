@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Protocol
 
 from app.domain.entities import ChargingPoint
@@ -26,6 +25,3 @@ class ChargingPointRepository(Protocol):
         radius_km: float | None = None,
     ) -> list[ChargingPoint]:
         """Return points matching all provided filters (AND)."""
-
-    def list_reserved_expired_before(self, moment: datetime) -> list[ChargingPoint]:
-        """Return reserved points whose reserved_until is strictly before moment."""

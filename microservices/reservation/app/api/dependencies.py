@@ -6,10 +6,9 @@ from collections.abc import Generator
 from fastapi import Depends
 from sqlalchemy.orm import Session
 
-from app.application.ports import EventPublisher, GatewayClient, IntegrationClient, ReservationRepository
+from app.application.ports import EventPublisher, IntegrationClient, ReservationRepository
 from app.infrastructure.db.repositories import SqlAlchemyReservationRepository
 from app.infrastructure.db.session import get_session
-from app.infrastructure.gateway_client import HttpGatewayClient
 from app.infrastructure.integration_client import HttpIntegrationClient
 from app.infrastructure.messaging import (
     BackgroundEventPublisher,
@@ -34,10 +33,6 @@ def get_reservation_repository(
 
 def get_integration_client() -> IntegrationClient:
     return HttpIntegrationClient()
-
-
-def get_gateway_client() -> GatewayClient:
-    return HttpGatewayClient()
 
 
 def get_event_publisher() -> EventPublisher:

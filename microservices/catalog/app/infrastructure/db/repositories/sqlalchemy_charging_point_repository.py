@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-from datetime import datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -61,16 +60,6 @@ class SqlAlchemyChargingPointRepository:
             ]
 
         return sorted(points, key=lambda p: p.point_id)
-
-    def list_reserved_expired_before(self, moment: datetime) -> list[ChargingPoint]:
-        rows = self._session.scalars(
-            select(CatalogPointModel).where(
-                CatalogPointModel.status == PointStatus.RESERVED.value,
-                CatalogPointModel.reserved_until.is_not(None),
-                CatalogPointModel.reserved_until < moment,
-            )
-        ).all()
-        return [_to_entity(row) for row in rows]
 
 
 def _to_entity(row: CatalogPointModel) -> ChargingPoint:

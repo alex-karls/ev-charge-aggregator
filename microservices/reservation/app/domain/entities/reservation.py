@@ -15,7 +15,7 @@ class Reservation:
 
     point_id: int
     provider_id: int
-    account_id: int
+    account_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime
     reservation_id: int = 0
@@ -26,8 +26,8 @@ class Reservation:
             raise ValueError("point_id must be positive")
         if self.provider_id <= 0:
             raise ValueError("provider_id must be positive")
-        if self.account_id <= 0:
-            raise ValueError("account_id must be positive")
+        if not self.account_id or not self.account_id.strip():
+            raise ValueError("account_id must be a non-empty string")
 
         window = self.time_window
         self.reservation_start_time = window.start
@@ -43,7 +43,7 @@ class Reservation:
         *,
         point_id: int,
         provider_id: int,
-        account_id: int,
+        account_id: str,
         reservation_start_time: datetime,
         reservation_end_time: datetime,
     ) -> Reservation:

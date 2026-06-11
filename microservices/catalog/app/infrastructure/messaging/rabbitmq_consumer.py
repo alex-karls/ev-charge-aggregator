@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 DEFAULT_AMQP_URL = "amqp://ev_user:ev_pass@localhost:5672/"
 DEFAULT_EXCHANGE = "platform.events"
 DEFAULT_QUEUE = "catalog.events"
-DEFAULT_BINDINGS = ("reservation.confirmed",)
+DEFAULT_BINDINGS = ("reservation.confirmed", "points.snapshot.upserted")
 
 
 class RabbitMqEventConsumer:

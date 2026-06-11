@@ -43,13 +43,7 @@ cd microservices\catalog
 $env:DATABASE_URL = "postgresql+psycopg2://ev_user:ev_pass@localhost:5432/catalog"
 ```
 
-Optional scheduler interval (default **2** minutes):
-
-```powershell
-$env:CATALOG_RELEASE_INTERVAL_MINUTES = "2"
-```
-
-Catalog is **read-only HTTP**; inbound updates arrive via RabbitMQ. Consumer for `reservation.confirmed` is enabled by default. Set `CATALOG_RABBITMQ_DISABLED=true` for HTTP-only local dev.
+Catalog is **read-only HTTP**; inbound updates arrive via RabbitMQ. Consumers for `reservation.confirmed` and `points.snapshot.upserted` are enabled by default. Set `CATALOG_RABBITMQ_DISABLED=true` for HTTP-only local dev.
 
 ### 3. Migrations
 
@@ -67,7 +61,7 @@ Catalog is **read-only HTTP**; inbound updates arrive via RabbitMQ. Consumer for
 - Health: http://localhost:8002/health  
 - Swagger: http://localhost:8002/docs  
 
-APScheduler starts with the app and runs `ReleaseExpiredReservationsUseCase` on the configured interval.
+Point status is kept fresh by integration's provider polling (`points.snapshot.upserted` events) — there is no in-process scheduler.
 
 ### 5. Quick smoke test (second terminal)
 
@@ -115,7 +109,7 @@ Uses `InMemoryChargingPointRepository` — no Postgres required.
 | `GET` | `/points` | gateway / frontend (search filters) |
 | `GET` | `/points/{point_id}` | gateway / frontend |
 
-Inbound bus events: `reservation.confirmed` ✅; `points.snapshot.upserted` TODO (after shared contract) — see `catalog_draft.md`.
+Inbound bus events: `reservation.confirmed` ✅, `points.snapshot.upserted` ✅ — see `catalog_draft.md`.
 
 ---
 

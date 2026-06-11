@@ -2,20 +2,28 @@
 
 ## 🎯 Purpose
 
-**Fire-and-forget HTTP** from reservation → integration after create.
+**Synchronous HTTP** from reservation → integration during create.
 
-`POST {INTEGRATION_BASE_URL}/reservation_requested` with full reservation JSON runs in a **background thread**. Failures are logged only; `POST /reservations` still returns `requested`.
+`POST {INTEGRATION_BASE_URL}/reservation_requested` with full reservation JSON, **blocking until integration responds**. The response body decides the outcome:
 
-Integration then calls back:
+```json
+{"status": "confirmed"}
+```
 
-- `POST /reservations/confirmed/{reservation_id}`
-- `POST /reservations/failed/{reservation_id}`
+or
+
+```json
+{"status": "failed"}
+```
+
+Transport errors, timeouts, and unexpected bodies are logged and treated as **failed** — the client never raises to the caller.
 
 ## Configuration
 
-`INTEGRATION_BASE_URL` (default `http://localhost:8004`).
+- `INTEGRATION_BASE_URL` (default `http://localhost:8004`)
+- `INTEGRATION_TIMEOUT_SECONDS` (default `30`)
 
 ## 📄 Files
 
 - `http_integration_client.py` — production adapter
-- Port: `application/ports/integration_client.py`
+- Port: `application/ports/integration_client.py` (`request_reservation(reservation) -> bool`)

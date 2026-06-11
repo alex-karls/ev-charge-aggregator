@@ -23,7 +23,7 @@ def _create(
         CreateReservationInput(
             point_id=10,
             provider_id=2,
-            account_id=3,
+            account_id="usr_3",
             reservation_start_time=start,
             reservation_end_time=end,
         )

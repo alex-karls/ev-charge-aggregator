@@ -4,7 +4,6 @@ from app.application.mocks import InMemoryChargingPointRepository
 from app.application.use_cases import (
     ApplyReservationConfirmedUseCase,
     GetPointByIdUseCase,
-    ReleaseExpiredReservationsUseCase,
     SearchPointsUseCase,
     UpsertPointSnapshotUseCase,
 )
@@ -36,13 +35,6 @@ def reservation_confirmed_use_case(
     repository: InMemoryChargingPointRepository,
 ) -> ApplyReservationConfirmedUseCase:
     return ApplyReservationConfirmedUseCase(repository)
-
-
-@pytest.fixture
-def release_expired_use_case(
-    repository: InMemoryChargingPointRepository,
-) -> ReleaseExpiredReservationsUseCase:
-    return ReleaseExpiredReservationsUseCase(repository)
 
 
 @pytest.fixture

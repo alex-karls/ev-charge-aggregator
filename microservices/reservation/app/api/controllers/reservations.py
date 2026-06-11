@@ -3,7 +3,6 @@ from __future__ import annotations
 from app.api.schemas import CreateReservationRequest, ReservationResponse
 from app.application.ports import (
     EventPublisher,
-    GatewayClient,
     IntegrationClient,
     ReservationRepository,
 )
@@ -25,38 +24,6 @@ def get_reservation_by_id(
     return ReservationResponse.from_entity(reservation)
 
 
-def apply_reservation_confirmed(
-    repository: ReservationRepository,
-    publisher: EventPublisher,
-    gateway: GatewayClient,
-    reservation_id: int,
-) -> ReservationResponse:
-    use_case = ApplyReservationConfirmedUseCase(repository)
-    reservation = use_case.execute(reservation_id)
-    publisher.publish(
-        "reservation.confirmed",
-        reservation.to_confirmed_event().to_payload(),
-    )
-    gateway.notify_reservation_confirmed(reservation)
-    return ReservationResponse.from_entity(reservation)
-
-
-def apply_reservation_failed(
-    repository: ReservationRepository,
-    publisher: EventPublisher,
-    gateway: GatewayClient,
-    reservation_id: int,
-) -> ReservationResponse:
-    use_case = ApplyReservationFailedUseCase(repository)
-    reservation = use_case.execute(reservation_id)
-    publisher.publish(
-        "reservation.failed",
-        reservation.to_failed_event().to_payload(),
-    )
-    gateway.notify_reservation_failed(reservation)
-    return ReservationResponse.from_entity(reservation)
-
-
 def create_reservation(
     repository: ReservationRepository,
     integration: IntegrationClient,
@@ -73,9 +40,27 @@ def create_reservation(
             reservation_end_time=body.reservation_end_time,
         )
     )
-    integration.notify_reservation_requested(result.reservation)
     publisher.publish(
         "reservation.requested",
         result.event.to_payload(),
     )
-    return ReservationResponse.from_entity(result.reservation)
+
+    confirmed = integration.request_reservation(result.reservation)
+    reservation_id = result.reservation.reservation_id
+
+    if confirmed:
+        reservation = ApplyReservationConfirmedUseCase(repository).execute(
+            reservation_id
+        )
+        publisher.publish(
+            "reservation.confirmed",
+            reservation.to_confirmed_event().to_payload(),
+        )
+    else:
+        reservation = ApplyReservationFailedUseCase(repository).execute(reservation_id)
+        publisher.publish(
+            "reservation.failed",
+            reservation.to_failed_event().to_payload(),
+        )
+
+    return ReservationResponse.from_entity(reservation)

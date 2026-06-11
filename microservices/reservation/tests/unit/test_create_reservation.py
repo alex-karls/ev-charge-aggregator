@@ -19,7 +19,7 @@ def _input(
     *,
     point_id: int = 10,
     provider_id: int = 2,
-    account_id: int = 3,
+    account_id: str = "usr_3",
 ) -> CreateReservationInput:
     return CreateReservationInput(
         point_id=point_id,
@@ -64,7 +64,7 @@ def test_create_allows_adjacent_windows(
     create_reservation_use_case.execute(_input(start, end))
 
     result = create_reservation_use_case.execute(
-        _input(end, end + timedelta(hours=1), account_id=4),
+        _input(end, end + timedelta(hours=1), account_id="usr_4"),
     )
     assert result.reservation.reservation_id == 2
 
@@ -79,7 +79,7 @@ def test_failed_reservation_does_not_block_new_one(
     repository.save(first)
 
     result = create_reservation_use_case.execute(
-        _input(start, end, account_id=4),
+        _input(start, end, account_id="usr_4"),
     )
     assert result.reservation.status == ReservationStatus.REQUESTED
 
@@ -107,7 +107,7 @@ def test_reservation_response_serializes_times_in_local_timezone(monkeypatch) ->
         reservation_id=1,
         point_id=10,
         provider_id=2,
-        account_id=3,
+        account_id="usr_3",
         reservation_start_time=start,
         reservation_end_time=end,
         status=ReservationStatus.REQUESTED,

@@ -7,7 +7,7 @@
     "reservation_id": { "type": "integer", "minimum": 1 },
     "point_id": { "type": "integer", "minimum": 1 },
     "provider_id": { "type": "integer", "minimum": 1 },
-    "account_id": { "type": "integer", "minimum": 1 },
+    "account_id": { "type": "string", "minLength": 1 },
     "reservation_start_time": { "type": "string", "format": "date-time" },
     "reservation_end_time": { "type": "string", "format": "date-time" }
   },

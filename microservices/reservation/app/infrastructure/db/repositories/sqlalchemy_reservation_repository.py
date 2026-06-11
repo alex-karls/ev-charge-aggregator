@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.domain.entities import Reservation
 from app.domain.enums import ReservationStatus
+from app.domain.errors import ReservationOverlapError
 from app.infrastructure.db.write_models import ReservationModel
+
+NO_OVERLAP_CONSTRAINT = "reservations_no_overlap"
 
 
 class SqlAlchemyReservationRepository:
@@ -35,7 +39,13 @@ class SqlAlchemyReservationRepository:
             row = ReservationModel()
             self._session.add(row)
         _apply_entity_to_row(reservation, row)
-        self._session.commit()
+        try:
+            self._session.commit()
+        except IntegrityError as exc:
+            self._session.rollback()
+            if NO_OVERLAP_CONSTRAINT in str(exc.orig):
+                raise ReservationOverlapError(reservation.point_id) from exc
+            raise
         self._session.refresh(row)
         return _to_entity(row)
 

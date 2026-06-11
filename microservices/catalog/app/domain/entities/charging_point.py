@@ -116,12 +116,6 @@ class ChargingPoint:
         self.reserved_until = _ensure_utc(reserved_until)
         self._touch()
 
-    def release_reservation(self) -> None:
-        """Clear reservation hold and return point to available."""
-        self.status = PointStatus.AVAILABLE
-        self.reserved_until = None
-        self._touch()
-
     def _touch(self) -> None:
         self.last_update = datetime.now(timezone.utc)
 

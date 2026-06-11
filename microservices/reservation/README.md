@@ -56,7 +56,7 @@ $env:RESERVATION_RABBITMQ_URL = "amqp://ev_user:ev_pass@localhost:5672/"
 $env:RESERVATION_EVENTS_EXCHANGE = "platform.events"
 ```
 
-Root `env.example` documents reservation RabbitMQ vars only. Integration/gateway URLs use code defaults (`:8004` / `:8000`) — owned by other teams.
+Root `env.example` documents reservation RabbitMQ vars only. Integration URL uses code default (`INTEGRATION_BASE_URL`, `:8004`) — owned by another team. Optional: `INTEGRATION_TIMEOUT_SECONDS` (default 30).
 
 ### 3. Migrations
 
@@ -80,7 +80,7 @@ Root `env.example` documents reservation RabbitMQ vars only. Integration/gateway
 $body = @{
   point_id = 101
   provider_id = 1
-  account_id = 42
+  account_id = "usr_42"
   reservation_start_time = "2026-06-15T10:00:00+03:00"
   reservation_end_time = "2026-06-15T12:00:00+03:00"
 } | ConvertTo-Json
@@ -88,10 +88,11 @@ $body = @{
 Invoke-RestMethod -Method Post -Uri "http://localhost:8003/reservations" -Body $body -ContentType "application/json"
 ```
 
-Simulate integration callback (replace `1` with returned `reservation_id`):
+The call is **synchronous**: reservation forwards to integration (`POST /reservation_requested`) and waits; the response already carries the final status (`confirmed` or `failed`). If integration is not running, the reservation is saved and returned as `failed`.
+
+Check it later by id (replace `1` with returned `reservation_id`):
 
 ```powershell
-Invoke-RestMethod -Method Post -Uri "http://localhost:8003/reservations/confirmed/1"
 Invoke-RestMethod -Uri "http://localhost:8003/reservations/1"
 ```
 
@@ -108,10 +109,10 @@ Invoke-RestMethod -Uri "http://localhost:8003/reservations/1"
 | Method | Path | Caller |
 |--------|------|--------|
 | `GET` | `/health` | anyone |
-| `POST` | `/reservations` | gateway / frontend |
+| `POST` | `/reservations` | gateway / frontend — synchronous, response carries final `confirmed`/`failed` status |
 | `GET` | `/reservations/{id}` | gateway / frontend |
-| `POST` | `/reservations/confirmed/{id}` | integration |
-| `POST` | `/reservations/failed/{id}` | integration |
+
+`POST /reservations` flow: save `requested` → publish `reservation.requested` → **synchronous** `POST /reservation_requested` to integration → integration response `{"status": "confirmed"|"failed"}` → apply status, publish `reservation.confirmed`/`failed` → return final reservation. Errors/timeouts from integration count as `failed`.
 
 Bus events published: `reservation.requested`, `reservation.confirmed`, `reservation.failed` — see `shared/contracts/events/`.
 

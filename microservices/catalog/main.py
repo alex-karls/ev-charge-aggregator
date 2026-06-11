@@ -6,18 +6,14 @@ from fastapi.responses import JSONResponse
 from app.api.routes import router
 from app.domain.errors import CatalogError, PointNotFoundError
 from app.infrastructure.messaging import create_event_consumer
-from app.infrastructure.scheduling import create_release_expired_scheduler
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    scheduler = create_release_expired_scheduler()
     event_consumer = create_event_consumer()
-    scheduler.start()
     event_consumer.start()
     yield
     event_consumer.stop()
-    scheduler.shutdown()
 
 
 app = FastAPI(title="Catalog Service", version="0.1.0", lifespan=lifespan)

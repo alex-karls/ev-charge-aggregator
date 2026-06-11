@@ -6,7 +6,12 @@ from app.domain.entities import Reservation
 
 
 class IntegrationClient(Protocol):
-    """Outbound client: reservation → integration after create (fire-and-forget)."""
+    """Outbound client: reservation → integration, synchronous request/response."""
 
-    def notify_reservation_requested(self, reservation: Reservation) -> None:
-        """Hand off full reservation to integration; must not block or fail create."""
+    def request_reservation(self, reservation: Reservation) -> bool:
+        """Forward the reservation to integration and wait for the outcome.
+
+        Returns True when the provider confirmed, False when it failed.
+        Transport errors are treated as failure (must not raise to caller).
+        """
+        ...

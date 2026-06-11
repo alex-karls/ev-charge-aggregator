@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-from datetime import datetime
 
 from app.domain.entities import ChargingPoint
 from app.domain.enums import PointStatus
@@ -43,18 +42,6 @@ class InMemoryChargingPointRepository:
             ]
 
         return sorted(results, key=lambda p: p.point_id)
-
-    def list_reserved_expired_before(self, moment: datetime) -> list[ChargingPoint]:
-        return sorted(
-            [
-                p
-                for p in self._store.values()
-                if p.status == PointStatus.RESERVED
-                and p.reserved_until is not None
-                and p.reserved_until < moment
-            ],
-            key=lambda p: p.point_id,
-        )
 
 
 def _distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:

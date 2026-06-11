@@ -36,19 +36,27 @@ class InvalidTimeWindowError(ReservationError):
 
 
 class ReservationOverlapError(ReservationError):
-    """Raised when a new window overlaps an active reservation on the same point."""
+    """Raised when a new window overlaps an active reservation on the same point.
+
+    conflicting_reservation_id is None when the overlap is detected by the
+    database exclusion constraint (the conflicting row id is not known).
+    """
 
     def __init__(
         self,
         point_id: int,
-        conflicting_reservation_id: int,
+        conflicting_reservation_id: int | None = None,
     ) -> None:
         self.point_id = point_id
         self.conflicting_reservation_id = conflicting_reservation_id
-        super().__init__(
-            f"Point {point_id} already has active reservation "
-            f"{conflicting_reservation_id}"
-        )
+        if conflicting_reservation_id is None:
+            message = f"Point {point_id} already has an overlapping active reservation"
+        else:
+            message = (
+                f"Point {point_id} already has active reservation "
+                f"{conflicting_reservation_id}"
+            )
+        super().__init__(message)
 
 class InvalidReservationStatusError(ReservationError):
     """Raised when a status value is not a valid ReservationStatus."""
