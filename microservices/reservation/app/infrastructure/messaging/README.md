@@ -10,8 +10,6 @@
 
 ## Routing keys (published by reservation)
 
-- `reservation.requested` — after save in `POST /reservations`
-- `reservation.confirmed` — when integration's synchronous response is `confirmed`
-- `reservation.failed` — when integration's synchronous response is `failed` (or unreachable)
+- `reservation.added` — once per reservation, after integration response and final status apply (`confirmed` or `failed` in payload)
 
-Schemas: `shared/contracts/events/reservation.*.schema.json`
+Schema: `shared/contracts/events/reservation.added.schema.json`

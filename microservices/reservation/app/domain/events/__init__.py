@@ -1,9 +1,3 @@
-from .reservation_confirmed import ReservationConfirmed
-from .reservation_failed import ReservationFailed
-from .reservation_requested import ReservationRequested
+from .reservation_added import ReservationAdded
 
-__all__ = [
-    "ReservationConfirmed",
-    "ReservationFailed",
-    "ReservationRequested",
-]
+__all__ = ["ReservationAdded"]

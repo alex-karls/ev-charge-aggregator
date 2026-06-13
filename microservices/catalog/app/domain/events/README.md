@@ -1,21 +1,18 @@
 # 📁 events
 
-## 🎯 Purpose
-Inbound event payloads the catalog consumes: `points.snapshot.upserted`, `reservation.confirmed`.
+Inbound event payloads the catalog consumes: `points.snapshot.upserted`, `reservation.added`.
 
-## ⚖️ Architecture Rules & Boundaries
-- **✅ Allowed:** Frozen dataclass payloads (`PointSnapshotUpserted`, `ReservationConfirmed`).
-- **❌ Forbidden:** Broker transport, JSON parsing, or publishing logic.
+## Rules
 
-## 🔄 Interactions & Data Flow
-- **⬇️ Called By:** `infrastructure/messaging/` handlers and `application/use_cases/` (`execute(event)`).
-- **⬇️ Calls Down To:** Shared event schemas in `shared/contracts/events/`.
+- **✅ Allowed:** Frozen dataclass payloads (`PointSnapshotUpserted`, `ReservationAdded`).
+- **❌ Not here:** RabbitMQ wiring, handlers, or persistence.
 
-## 📄 Key Components
-- `point_snapshot_upserted.py` — integration snapshot fields
-- `reservation_confirmed.py` — `point_id`, `reservation_end_time`
+## Files
+
+- `point_snapshot_upserted.py` — provider point sync from integration
+- `reservation_added.py` — `point_id`, `status` (`confirmed` | `failed`)
 
 | Routing key | Handler |
 | ----------- | ------- |
-| `reservation.confirmed` | ✅ `reservation_confirmed_handler.py` |
 | `points.snapshot.upserted` | ✅ `point_snapshot_upserted_handler.py` |
+| `reservation.added` | ✅ `reservation_added_handler.py` |

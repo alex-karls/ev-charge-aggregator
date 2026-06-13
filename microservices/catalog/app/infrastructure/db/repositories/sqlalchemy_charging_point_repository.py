@@ -77,7 +77,6 @@ def _to_entity(row: CatalogPointModel) -> ChargingPoint:
         provider_name=row.provider_name,
         last_update=row.last_update,
         catalog_id=row.catalog_id,
-        reserved_until=row.reserved_until,
     )
 
 
@@ -94,7 +93,6 @@ def _apply_entity_to_row(point: ChargingPoint, row: CatalogPointModel) -> None:
     row.kwhprice = point.kwhprice
     row.provider_name = point.provider_name
     row.last_update = point.last_update
-    row.reserved_until = point.reserved_until
     if point.catalog_id is not None:
         row.catalog_id = point.catalog_id
 

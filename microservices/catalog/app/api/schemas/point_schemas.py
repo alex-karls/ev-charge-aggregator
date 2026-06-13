@@ -28,9 +28,8 @@ class PointResponse(BaseModel):
     provider_name: str = ""
     last_update: datetime | None = None
     catalog_id: int | None = None
-    reserved_until: datetime | None = None
 
-    @field_serializer("last_update", "reserved_until")
+    @field_serializer("last_update")
     def serialize_datetime(self, value: datetime | None) -> str | None:
         if value is None:
             return None
@@ -52,7 +51,6 @@ class PointResponse(BaseModel):
             provider_name=point.provider_name,
             last_update=point.last_update,
             catalog_id=point.catalog_id,
-            reserved_until=point.reserved_until,
         )
 
 

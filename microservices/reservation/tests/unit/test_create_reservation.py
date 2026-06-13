@@ -30,17 +30,16 @@ def _input(
     )
 
 
-def test_create_reservation_saves_requested_and_returns_event(
+def test_create_reservation_saves_requested(
     create_reservation_use_case: CreateReservationUseCase,
 ) -> None:
     start, end = _times()
-    result = create_reservation_use_case.execute(_input(start, end))
+    reservation = create_reservation_use_case.execute(_input(start, end))
 
-    assert result.reservation.status == ReservationStatus.REQUESTED
-    assert result.reservation.reservation_id == 1
-    assert result.event.reservation_id == 1
-    assert result.event.point_id == 10
-    assert result.event.reservation_end_time == end
+    assert reservation.status == ReservationStatus.REQUESTED
+    assert reservation.reservation_id == 1
+    assert reservation.point_id == 10
+    assert reservation.reservation_end_time == end
 
 
 def test_create_rejects_overlapping_requested_on_same_point(
@@ -66,7 +65,7 @@ def test_create_allows_adjacent_windows(
     result = create_reservation_use_case.execute(
         _input(end, end + timedelta(hours=1), account_id="usr_4"),
     )
-    assert result.reservation.reservation_id == 2
+    assert result.reservation_id == 2
 
 
 def test_failed_reservation_does_not_block_new_one(
@@ -74,14 +73,14 @@ def test_failed_reservation_does_not_block_new_one(
     repository,
 ) -> None:
     start, end = _times()
-    first = create_reservation_use_case.execute(_input(start, end)).reservation
+    first = create_reservation_use_case.execute(_input(start, end))
     first.fail()
     repository.save(first)
 
-    result = create_reservation_use_case.execute(
+    reservation = create_reservation_use_case.execute(
         _input(start, end, account_id="usr_4"),
     )
-    assert result.reservation.status == ReservationStatus.REQUESTED
+    assert reservation.status == ReservationStatus.REQUESTED
 
 
 def test_naive_reservation_times_are_interpreted_as_local_timezone(
@@ -92,9 +91,9 @@ def test_naive_reservation_times_are_interpreted_as_local_timezone(
     start = datetime(2026, 6, 1, 10, 0)
     end = datetime(2026, 6, 1, 11, 0)
 
-    result = create_reservation_use_case.execute(_input(start, end))
+    reservation = create_reservation_use_case.execute(_input(start, end))
 
-    assert result.reservation.reservation_start_time == datetime(
+    assert reservation.reservation_start_time == datetime(
         2026, 6, 1, 7, 0, tzinfo=timezone.utc
     )
 

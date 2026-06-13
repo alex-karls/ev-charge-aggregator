@@ -1,26 +1,22 @@
-# messaging
+# 🛠️ messaging
 
-## Purpose
-Subscribe to platform events and dispatch to catalog use cases.
+RabbitMQ consumer for catalog inbound events on `platform.events` (topic).
 
-## Consumers
+## Handlers
 
-| Routing key | Handler | Use case |
-| ----------- | ------- | -------- |
-| `reservation.confirmed` | `reservation_confirmed_handler` | `ApplyReservationConfirmedUseCase` |
+| Routing key | Module | Use case |
+| ----------- | ------ | -------- |
 | `points.snapshot.upserted` | `point_snapshot_upserted_handler` | `UpsertPointSnapshotUseCase` |
+| `reservation.added` | `reservation_added_handler` | `ApplyReservationAddedUseCase` (confirmed only) |
 
-Snapshots from integration polling are the single state-update mechanism — there is no release scheduler; expired reservations are corrected by the next provider snapshot.
+`reservation.added` with `status=failed` is acked with no catalog change.
 
-## Configuration
+## Env
 
-| Env | Default |
-| --- | ------- |
-| `CATALOG_RABBITMQ_URL` | `amqp://ev_user:ev_pass@localhost:5672/` |
+| Variable | Default |
+| -------- | ------- |
+| `CATALOG_RABBITMQ_URL` | required unless disabled |
+| `CATALOG_RABBITMQ_DISABLED` | `false` |
 | `CATALOG_EVENTS_EXCHANGE` | `platform.events` |
 | `CATALOG_EVENTS_EXCHANGE_TYPE` | `topic` |
-| `CATALOG_QUEUE_NAME` | `catalog.events` |
-| `CATALOG_QUEUE_BINDINGS` | `reservation.confirmed,points.snapshot.upserted` |
-| `CATALOG_RABBITMQ_DISABLED` | unset — set `true` to skip consumer locally |
-
-Started from `main.py` lifespan (background thread). Same exchange as reservation publisher.
+| `CATALOG_QUEUE_BINDINGS` | `reservation.added,points.snapshot.upserted` |

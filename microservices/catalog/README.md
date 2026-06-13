@@ -43,7 +43,7 @@ cd microservices\catalog
 $env:DATABASE_URL = "postgresql+psycopg2://ev_user:ev_pass@localhost:5432/catalog"
 ```
 
-Catalog is **read-only HTTP**; inbound updates arrive via RabbitMQ. Consumers for `reservation.confirmed` and `points.snapshot.upserted` are enabled by default. Set `CATALOG_RABBITMQ_DISABLED=true` for HTTP-only local dev.
+Catalog is **read-only HTTP**; inbound updates arrive via RabbitMQ. Consumers for `reservation.added` and `points.snapshot.upserted` are enabled by default. Set `CATALOG_RABBITMQ_DISABLED=true` for HTTP-only local dev.
 
 ### 3. Migrations
 
@@ -109,7 +109,7 @@ Uses `InMemoryChargingPointRepository` — no Postgres required.
 | `GET` | `/points` | gateway / frontend (search filters) |
 | `GET` | `/points/{point_id}` | gateway / frontend |
 
-Inbound bus events: `reservation.confirmed` ✅, `points.snapshot.upserted` ✅ — see `catalog_draft.md`.
+Inbound bus events: `reservation.added` ✅, `points.snapshot.upserted` ✅ — see `catalog_draft.md`.
 
 ---
 

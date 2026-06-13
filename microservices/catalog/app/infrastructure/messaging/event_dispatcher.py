@@ -8,9 +8,9 @@ from app.infrastructure.messaging.point_snapshot_upserted_handler import (
     ROUTING_KEY as POINT_SNAPSHOT_UPSERTED_KEY,
     handle_point_snapshot_upserted,
 )
-from app.infrastructure.messaging.reservation_confirmed_handler import (
-    ROUTING_KEY as RESERVATION_CONFIRMED_KEY,
-    handle_reservation_confirmed,
+from app.infrastructure.messaging.reservation_added_handler import (
+    ROUTING_KEY as RESERVATION_ADDED_KEY,
+    handle_reservation_added,
 )
 
 logger = logging.getLogger(__name__)
@@ -21,7 +21,7 @@ MessageHandler = Callable[[dict], None]
 def dispatch_event(routing_key: str, payload: dict) -> None:
     """Route broker messages to catalog handlers by routing key."""
     handlers: dict[str, MessageHandler] = {
-        RESERVATION_CONFIRMED_KEY: handle_reservation_confirmed,
+        RESERVATION_ADDED_KEY: handle_reservation_added,
         POINT_SNAPSHOT_UPSERTED_KEY: handle_point_snapshot_upserted,
     }
     handler = handlers.get(routing_key)

@@ -31,7 +31,6 @@ class ChargingPoint:
     provider_name: str = ""
     last_update: datetime | None = None
     catalog_id: int | None = None
-    reserved_until: datetime | None = None
 
     def __post_init__(self) -> None:
         _validate_coordinates(self.lat, self.lon)
@@ -49,8 +48,6 @@ class ChargingPoint:
         if isinstance(status, str):
             status = _parse_status_strict(status)
         self.status = status
-        if status != PointStatus.RESERVED:
-            self.reserved_until = None
         self._touch()
 
     def update_snapshot(
@@ -92,8 +89,6 @@ class ChargingPoint:
                 else status
             )
             self.status = resolved
-            if resolved != PointStatus.RESERVED:
-                self.reserved_until = None
         if capacity is not None:
             if capacity < 0:
                 raise ValueError("capacity cannot be negative")
@@ -110,20 +105,13 @@ class ChargingPoint:
         else:
             self._touch()
 
-    def apply_reservation(self, reserved_until: datetime) -> None:
-        """Mark reserved until the given end time (from reservation.confirmed)."""
+    def apply_reservation(self) -> None:
+        """Mark reserved; availability clears via points.snapshot.upserted."""
         self.status = PointStatus.RESERVED
-        self.reserved_until = _ensure_utc(reserved_until)
         self._touch()
 
     def _touch(self) -> None:
         self.last_update = datetime.now(timezone.utc)
-
-
-def _ensure_utc(value: datetime) -> datetime:
-    if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
 
 
 def _parse_status_strict(value: str) -> PointStatus:

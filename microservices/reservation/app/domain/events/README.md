@@ -4,10 +4,8 @@ Bus payload types (`shared/contracts/events/*.schema.json`). Each has `to_payloa
 
 | Type | Routing key | Consumers |
 | ---- | ----------- | --------- |
-| `ReservationRequested` | `reservation.requested` | analytics & billing |
-| `ReservationConfirmed` | `reservation.confirmed` | catalog (slim consumer type) |
-| `ReservationFailed` | `reservation.failed` | TBD |
+| `ReservationAdded` | `reservation.added` | analytics & billing, catalog (confirmed → mark reserved) |
 
-Built from `Reservation` via `to_requested_event()`, `to_confirmed_event()`, `to_failed_event()`.
+Built from `Reservation` via `to_added_event()` after integration returns **confirmed** or **failed**.
 
-Apply use cases only need `reservation_id`; event types are for **publish** after status change.
+Publish happens once in `POST /reservations`, immediately after the synchronous integration call and status apply.

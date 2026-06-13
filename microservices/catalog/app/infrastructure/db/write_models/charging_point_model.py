@@ -26,8 +26,5 @@ class CatalogPointModel(Base):
     capacity: Mapped[int | None] = mapped_column(Integer, nullable=True)
     kwhprice: Mapped[float | None] = mapped_column(Float, nullable=True)
     provider_name: Mapped[str] = mapped_column(String(255), nullable=False, default="")
-    reserved_until: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
 
     __table_args__ = (Index("ix_catalog_points_point_id", "point_id", unique=True),)

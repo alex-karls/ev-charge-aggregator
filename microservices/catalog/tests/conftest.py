@@ -2,7 +2,7 @@ import pytest
 
 from app.application.mocks import InMemoryChargingPointRepository
 from app.application.use_cases import (
-    ApplyReservationConfirmedUseCase,
+    ApplyReservationAddedUseCase,
     GetPointByIdUseCase,
     SearchPointsUseCase,
     UpsertPointSnapshotUseCase,
@@ -31,10 +31,10 @@ def get_by_id_use_case(repository: InMemoryChargingPointRepository) -> GetPointB
 
 
 @pytest.fixture
-def reservation_confirmed_use_case(
+def reservation_added_use_case(
     repository: InMemoryChargingPointRepository,
-) -> ApplyReservationConfirmedUseCase:
-    return ApplyReservationConfirmedUseCase(repository)
+) -> ApplyReservationAddedUseCase:
+    return ApplyReservationAddedUseCase(repository)
 
 
 @pytest.fixture

@@ -26,12 +26,15 @@ def test_apply_failed_updates_status(
             reservation_end_time=end,
         )
     )
-    reservation_id = result.reservation.reservation_id
+    reservation_id = result.reservation_id
 
     apply = ApplyReservationFailedUseCase(repository)
     updated = apply.execute(reservation_id)
 
     assert updated.status == ReservationStatus.FAILED
+
+    event = updated.to_added_event()
+    assert event.status == "failed"
 
 
 def test_apply_failed_raises_when_missing(repository) -> None:

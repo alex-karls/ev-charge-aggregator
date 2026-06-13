@@ -5,7 +5,7 @@ from datetime import datetime
 
 from ..enums import ReservationStatus
 from ..errors import InvalidReservationStatusTransitionError
-from ..events import ReservationConfirmed, ReservationFailed, ReservationRequested
+from ..events import ReservationAdded
 from ..value_objects import TimeWindow
 
 
@@ -66,41 +66,18 @@ class Reservation:
         """Mark failed when provider/integration rejects the request."""
         self._transition_to(ReservationStatus.FAILED, action="fail")
 
-    def to_requested_event(self) -> ReservationRequested:
+    def to_added_event(self) -> ReservationAdded:
         if self.reservation_id <= 0:
-            raise ValueError("reservation_id must be assigned before publishing requested event")
-        return ReservationRequested(
+            raise ValueError("reservation_id must be assigned before publishing added event")
+        if self.status not in (ReservationStatus.CONFIRMED, ReservationStatus.FAILED):
+            raise ValueError("reservation.added requires confirmed or failed status")
+        return ReservationAdded(
             reservation_id=self.reservation_id,
             point_id=self.point_id,
             provider_id=self.provider_id,
-            account_id=self.account_id,
             reservation_start_time=self.reservation_start_time,
             reservation_end_time=self.reservation_end_time,
-        )
-
-    def to_confirmed_event(self) -> ReservationConfirmed:
-        if self.reservation_id <= 0:
-            raise ValueError("reservation_id must be assigned before publishing confirmed event")
-        return ReservationConfirmed(
-            reservation_id=self.reservation_id,
-            point_id=self.point_id,
-            provider_id=self.provider_id,
-            account_id=self.account_id,
-            reservation_start_time=self.reservation_start_time,
-            reservation_end_time=self.reservation_end_time,
-        )
-
-    def to_failed_event(self, *, reason: str | None = None) -> ReservationFailed:
-        if self.reservation_id <= 0:
-            raise ValueError("reservation_id must be assigned before publishing failed event")
-        return ReservationFailed(
-            reservation_id=self.reservation_id,
-            point_id=self.point_id,
-            provider_id=self.provider_id,
-            account_id=self.account_id,
-            reservation_start_time=self.reservation_start_time,
-            reservation_end_time=self.reservation_end_time,
-            reason=reason,
+            status=self.status.value,
         )
 
     def _transition_to(

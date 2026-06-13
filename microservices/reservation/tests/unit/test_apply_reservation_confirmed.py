@@ -28,7 +28,7 @@ def _create(
             reservation_end_time=end,
         )
     )
-    return result.reservation.reservation_id
+    return result.reservation_id
 
 
 def test_apply_confirmed_updates_status(
@@ -44,6 +44,10 @@ def test_apply_confirmed_updates_status(
 
     assert updated.status == ReservationStatus.CONFIRMED
     assert updated.reservation_id == reservation_id
+
+    event = updated.to_added_event()
+    assert event.status == "confirmed"
+    assert event.provider_id == 2
 
 
 def test_apply_confirmed_raises_when_missing(repository) -> None:

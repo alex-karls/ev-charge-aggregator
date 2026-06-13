@@ -43,7 +43,8 @@ __pycache__/
 .venv
 venv/
 
-#personal file
+#personal files
 draft.md
 microservices/catalog/catalog_draft.md
 microservices/reservation/reservation_draft.md
+microservices/analytics_billing/analytics_draft.md

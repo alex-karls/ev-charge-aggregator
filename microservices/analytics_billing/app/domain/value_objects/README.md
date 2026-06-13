@@ -1,7 +1,7 @@
 # 📁 value_objects
 
 ## 🎯 Purpose
-Money and BillingPeriod value objects.
+TimeWindow, UsageTotals, and TariffRates value objects.
 
 ## ⚖️ Architecture Rules & Boundaries
 - **✅ Allowed:** Immutable values like IDs, coordinates, money, and time windows.

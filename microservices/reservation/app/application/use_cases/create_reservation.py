@@ -7,7 +7,6 @@ from app.application.ports import ReservationRepository
 from app.domain.entities import Reservation
 from app.domain.enums import ReservationStatus
 from app.domain.errors import ReservationOverlapError
-from app.domain.events import ReservationRequested
 from app.domain.value_objects import TimeWindow
 
 
@@ -22,14 +21,6 @@ class CreateReservationInput:
     reservation_end_time: datetime
 
 
-@dataclass(frozen=True, slots=True)
-class CreateReservationResult:
-    """Saved reservation and analytics bus payload (reservation.requested)."""
-
-    reservation: Reservation
-    event: ReservationRequested
-
-
 class CreateReservationUseCase:
     """Create a reservation in REQUESTED state after overlap checks."""
 
@@ -40,7 +31,7 @@ class CreateReservationUseCase:
     def __init__(self, repository: ReservationRepository) -> None:
         self._repository = repository
 
-    def execute(self, data: CreateReservationInput) -> CreateReservationResult:
+    def execute(self, data: CreateReservationInput) -> Reservation:
         window = TimeWindow(
             data.reservation_start_time,
             data.reservation_end_time,
@@ -54,11 +45,7 @@ class CreateReservationUseCase:
             reservation_start_time=window.start,
             reservation_end_time=window.end,
         )
-        saved = self._repository.save(reservation)
-        return CreateReservationResult(
-            reservation=saved,
-            event=saved.to_requested_event(),
-        )
+        return self._repository.save(reservation)
 
     def _ensure_no_overlap(self, point_id: int, window: TimeWindow) -> None:
         for existing in self._repository.list_by_point_id(point_id):

@@ -210,6 +210,43 @@ services:
     networks:
       - platform
 
+  analytics-billing:
+    build:
+      context: ./microservices/analytics_billing
+    container_name: ev-analytics-billing
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: ${TZ}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/analytics_billing
+      ANALYTICS_BILLING_RABBITMQ_URL: ${ANALYTICS_BILLING_RABBITMQ_URL}
+      ANALYTICS_BILLING_EVENTS_EXCHANGE: ${ANALYTICS_BILLING_EVENTS_EXCHANGE}
+      ANALYTICS_BILLING_EVENTS_EXCHANGE_TYPE: ${ANALYTICS_BILLING_EVENTS_EXCHANGE_TYPE}
+      ANALYTICS_BILLING_QUEUE_BINDINGS: ${ANALYTICS_BILLING_QUEUE_BINDINGS}
+    command: ["sh", "-c", "alembic -c alembic.ini upgrade head && uvicorn main:app --host 0.0.0.0 --port 8005"]
+    ports:
+      - "8005:8005"
+    depends_on:
+      postgres-init:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8005/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - platform
+
   gateway:
     build:
       context: ./gateway

@@ -30,8 +30,7 @@ def create_reservation(
     publisher: EventPublisher,
     body: CreateReservationRequest,
 ) -> ReservationResponse:
-    use_case = CreateReservationUseCase(repository)
-    result = use_case.execute(
+    reservation = CreateReservationUseCase(repository).execute(
         CreateReservationInput(
             point_id=body.point_id,
             provider_id=body.provider_id,
@@ -40,27 +39,21 @@ def create_reservation(
             reservation_end_time=body.reservation_end_time,
         )
     )
-    publisher.publish(
-        "reservation.requested",
-        result.event.to_payload(),
-    )
 
-    confirmed = integration.request_reservation(result.reservation)
-    reservation_id = result.reservation.reservation_id
+    confirmed = integration.request_reservation(reservation)
 
     if confirmed:
         reservation = ApplyReservationConfirmedUseCase(repository).execute(
-            reservation_id
-        )
-        publisher.publish(
-            "reservation.confirmed",
-            reservation.to_confirmed_event().to_payload(),
+            reservation.reservation_id
         )
     else:
-        reservation = ApplyReservationFailedUseCase(repository).execute(reservation_id)
-        publisher.publish(
-            "reservation.failed",
-            reservation.to_failed_event().to_payload(),
+        reservation = ApplyReservationFailedUseCase(repository).execute(
+            reservation.reservation_id
         )
+
+    publisher.publish(
+        "reservation.added",
+        reservation.to_added_event().to_payload(),
+    )
 
     return ReservationResponse.from_entity(reservation)

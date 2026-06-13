@@ -112,9 +112,9 @@ Invoke-RestMethod -Uri "http://localhost:8003/reservations/1"
 | `POST` | `/reservations` | gateway / frontend — synchronous, response carries final `confirmed`/`failed` status |
 | `GET` | `/reservations/{id}` | gateway / frontend |
 
-`POST /reservations` flow: save `requested` → publish `reservation.requested` → **synchronous** `POST /reservation_requested` to integration → integration response `{"status": "confirmed"|"failed"}` → apply status, publish `reservation.confirmed`/`failed` → return final reservation. Errors/timeouts from integration count as `failed`.
+`POST /reservations` flow: save `requested` → **synchronous** `POST /reservation_requested` to integration → integration response `{"status": "confirmed"|"failed"}` → apply status → publish single `reservation.added` → return final reservation. Errors/timeouts from integration count as `failed`.
 
-Bus events published: `reservation.requested`, `reservation.confirmed`, `reservation.failed` — see `shared/contracts/events/`.
+Bus events published: `reservation.added` only — see `shared/contracts/events/reservation.added.schema.json`.
 
 ---
 
