@@ -21,6 +21,7 @@ from app.api.schemas import (
     GoogleAuthRequest,
     HealthResponse,
     OperatorSignupRequest,
+    RecordClickRequest,
     ReservationRequest,
     SignupRequest,
 )
@@ -228,17 +229,30 @@ async def reservation_by_id(
     )
 
 
+@router.delete("/reservations/{reservation_id}", tags=["reservations"])
+async def cancel_reservation(
+    request: Request,
+    reservation_id: int = Path(gt=0),
+    _user: AuthenticatedUser = Depends(require_user),
+):
+    return await _proxy(
+        request,
+        "reservation",
+        "DELETE",
+        f"/reservations/{reservation_id}",
+    )
+
+
 @router.post(
     "/integrations/openapi",
     tags=["integrations"],
-    description=(
-        "Provisional contract. TODO: Integration service is not yet implemented; "
-        "the request is validated at the edge and proxied when the service exists."
-    ),
 )
 async def upload_integration_openapi(
     request: Request,
     yaml_file: UploadFile = File(...),
+    api_key: str = Form(...),
+    provider_id: int = Form(..., gt=0),
+    endpoint_name: str = Form(...),
     _user: AuthenticatedUser = Depends(require_roles("provider")),
 ):
     raw = await yaml_file.read()
@@ -252,6 +266,11 @@ async def upload_integration_openapi(
         "integration",
         "POST",
         "/integrations/openapi",
+        data={
+            "api_key": api_key,
+            "provider_id": str(provider_id),
+            "endpoint_name": endpoint_name,
+        },
         files={
             "yaml_file": (
                 yaml_file.filename,
@@ -292,14 +311,18 @@ async def provider_analytics(
     request: Request,
     from_: datetime = Query(alias="from"),
     to: datetime = Query(),
+    provider_id: int | None = Query(default=None, gt=0),
     _user: AuthenticatedUser = Depends(require_roles("provider")),
 ):
+    params: dict[str, Any] = {"from": from_.isoformat(), "to": to.isoformat()}
+    if provider_id is not None:
+        params["provider_id"] = provider_id
     return await _proxy(
         request,
         "analytics_billing",
         "GET",
         "/provider/analytics",
-        params={"from": from_.isoformat(), "to": to.isoformat()},
+        params=params,
     )
 
 
@@ -336,11 +359,55 @@ async def provider_invoices(
 )
 async def operator_dashboard(
     request: Request,
+    from_: datetime | None = Query(default=None, alias="from"),
+    to: datetime | None = Query(default=None),
+    provider_id: int | None = Query(default=None, gt=0),
     _user: AuthenticatedUser = Depends(require_roles("operator")),
 ):
+    params: dict[str, Any] = {}
+    if from_ is not None:
+        params["from"] = from_.isoformat()
+    if to is not None:
+        params["to"] = to.isoformat()
+    if provider_id is not None:
+        params["provider_id"] = provider_id
     return await _proxy(
-        request, "analytics_billing", "GET", "/operator/dashboard"
+        request, "analytics_billing", "GET", "/operator/dashboard", params=params
     )
+
+
+@router.post(
+    "/usage/point-clicked",
+    tags=["analytics"],
+)
+async def record_click(request: Request, body: RecordClickRequest):
+    return await _proxy(
+        request,
+        "analytics_billing",
+        "POST",
+        "/usage/point-clicked",
+        json_body=body.model_dump(),
+    )
+
+
+@router.get(
+    "/provider/billing",
+    tags=["billing"],
+    description="Generate or retrieve an invoice for the provider's current period.",
+)
+async def provider_billing(
+    request: Request,
+    from_: datetime = Query(alias="from"),
+    to: datetime = Query(),
+    provider_id: int = Query(gt=0),
+    _user: AuthenticatedUser = Depends(require_roles("provider")),
+):
+    params: dict[str, Any] = {
+        "from": from_.isoformat(),
+        "to": to.isoformat(),
+        "provider_id": provider_id,
+    }
+    return await _proxy(request, "analytics_billing", "GET", "/billing", params=params)
 
 
 @router.get("/operator/system-health", tags=["analytics"])
@@ -349,3 +416,5 @@ async def operator_system_health(
     _user: AuthenticatedUser = Depends(require_roles("operator")),
 ):
     return await _health_status(request)
+
+

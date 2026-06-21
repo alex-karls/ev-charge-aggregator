@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+from datetime import datetime, timezone
 
 from apscheduler.schedulers.background import BackgroundScheduler
 
@@ -33,19 +34,25 @@ def _run_poll_job() -> None:
             publisher=get_publisher(),
         )
         use_case.execute_all()
+        logger.info("Poll completed successfully")
+    except Exception:
+        logger.exception("Poll job failed")
     finally:
         session.close()
 
 
 def create_poll_scheduler() -> BackgroundScheduler:
     interval = _interval_minutes()
-    scheduler = BackgroundScheduler()
+    scheduler = BackgroundScheduler(
+        job_defaults={"misfire_grace_time": interval * 60, "coalesce": True}
+    )
     scheduler.add_job(
         _run_poll_job,
         trigger="interval",
         minutes=interval,
         id="poll_provider_points",
         replace_existing=True,
+        next_run_time=datetime.now(timezone.utc),
     )
     logger.info("Scheduled poll_provider_points every %s minute(s)", interval)
     return scheduler

@@ -19,6 +19,7 @@ from app.api.schemas import (
     RecordPointClickResponse,
     ReservationListResponse,
 )
+
 from app.application.ports import (
     AnalyticsRepository,
     BillingRepository,
@@ -75,6 +76,41 @@ def list_reservations(
         provider_id=provider_id,
         status=status,
     )
+
+
+@router.get("/provider/analytics", tags=["analytics"])
+def provider_analytics(
+    period: TimeWindow | None = Depends(resolve_optional_period),
+    provider_id: int | None = Query(default=None, gt=0),
+    reservation_repository: ReservationReadModelRepository = Depends(get_reservation_read_model_repository),
+    analytics_repository: AnalyticsRepository = Depends(get_analytics_repository),
+) -> dict:
+    return {
+        "reservations": reservations_controller.list_reservations(reservation_repository, period=period, provider_id=provider_id).model_dump(),
+        "clicks": clicks_controller.list_clicks(analytics_repository, period=period, provider_id=provider_id).model_dump(),
+    }
+
+
+@router.get("/provider/invoices", tags=["billing"])
+def provider_invoices(
+    billing_repository: BillingRepository = Depends(get_billing_repository),
+) -> dict:
+    invoices = billing_repository.list_all()
+    items = [BillingResponse.from_entity(inv).model_dump() for inv in invoices]
+    return {"items": items, "count": len(items)}
+
+
+@router.get("/operator/dashboard", tags=["analytics"])
+def operator_dashboard(
+    period: TimeWindow | None = Depends(resolve_optional_period),
+    provider_id: int | None = Query(default=None, gt=0),
+    reservation_repository: ReservationReadModelRepository = Depends(get_reservation_read_model_repository),
+    analytics_repository: AnalyticsRepository = Depends(get_analytics_repository),
+) -> dict:
+    return {
+        "reservations": reservations_controller.list_reservations(reservation_repository, period=period, provider_id=provider_id).model_dump(),
+        "clicks": clicks_controller.list_clicks(analytics_repository, period=period, provider_id=provider_id).model_dump(),
+    }
 
 
 @router.get("/billing", response_model=BillingResponse, tags=["billing"])

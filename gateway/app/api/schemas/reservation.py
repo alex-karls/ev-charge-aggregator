@@ -15,3 +15,8 @@ class ReservationRequest(BaseModel):
     )
     reservation_start_time: datetime
     reservation_end_time: datetime
+
+
+class RecordClickRequest(BaseModel):
+    point_id: int = Field(gt=0)
+    provider_id: int = Field(gt=0)

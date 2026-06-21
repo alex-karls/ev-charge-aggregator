@@ -287,6 +287,19 @@ services:
     networks:
       - platform
 
+  frontend:
+    build:
+      context: ./frontend
+    container_name: ev-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks:
+      - platform
+
 networks:
   platform:
     driver: bridge

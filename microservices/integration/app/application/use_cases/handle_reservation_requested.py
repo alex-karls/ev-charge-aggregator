@@ -2,11 +2,7 @@ from __future__ import annotations
 
 import logging
 
-from app.application.ports import (
-    EndpointRepository,
-    EventPublisher,
-    ReservationClient,
-)
+from app.application.ports import EndpointRepository
 from app.domain.errors import EndpointNotFoundError
 from app.domain.events import ReservationRequested
 
@@ -19,19 +15,17 @@ class HandleReservationRequestedUseCase:
     def __init__(
         self,
         endpoint_repo: EndpointRepository,
-        publisher: EventPublisher,
-        reservation_client: ReservationClient,
     ) -> None:
         self._endpoint_repo = endpoint_repo
-        self._publisher = publisher
-        self._reservation_client = reservation_client
 
-    def execute(self, event: ReservationRequested) -> None:
+    def execute(self, event: ReservationRequested) -> bool:
+        """Return True if the provider confirmed the reservation, False otherwise."""
         from app.infrastructure.adapters import get_adapter
 
         endpoint = self._endpoint_repo.get_by_provider_id(event.provider_id)
         if endpoint is None:
-            raise EndpointNotFoundError(event.provider_id)
+            logger.warning("no endpoint for provider_id=%s", event.provider_id)
+            return False
 
         adapter = get_adapter(endpoint.endpoint_name)
 
@@ -41,32 +35,12 @@ class HandleReservationRequestedUseCase:
                 point_id=event.point_id,
                 minutes=event.duration_minutes,
             )
-            end_time = str(
-                result.get("reservation_end_time") or event.reservation_end_time.isoformat()
-            )
-            self._publisher.publish(
-                "reservation.confirmed",
-                {
-                    "reservation_id": event.reservation_id,
-                    "point_id": event.point_id,
-                    "reservation_end_time": end_time,
-                },
-            )
-            self._reservation_client.confirm(event.reservation_id, end_time)
-            logger.info("reservation_id=%s confirmed by provider_id=%s", event.reservation_id, event.provider_id)
+            logger.info("reservation_id=%s confirmed by provider_id=%s result=%s", event.reservation_id, event.provider_id, result)
+            return True
 
         except Exception as exc:
-            reason = str(exc)
-            self._publisher.publish(
-                "reservation.failed",
-                {
-                    "reservation_id": event.reservation_id,
-                    "point_id": event.point_id,
-                    "reason": reason,
-                },
-            )
-            self._reservation_client.fail(event.reservation_id, reason)
             logger.warning(
                 "reservation_id=%s failed for provider_id=%s: %s",
-                event.reservation_id, event.provider_id, reason,
+                event.reservation_id, event.provider_id, exc,
             )
+            return False

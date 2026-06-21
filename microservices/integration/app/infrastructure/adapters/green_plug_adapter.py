@@ -34,7 +34,7 @@ class GreenPlugAdapter:
         url = f"{endpoint.base}/greenPlug/api/chargingPoints/{point_id}/reservations"
         resp = _post_json(url, {"duration": minutes}, endpoint.api_key, endpoint.provider_id)
         data = resp.json()
-        if data.get("state") != "reserved":
+        if data.get("state") not in ("reserved", "held"):
             raise ProviderError(endpoint.provider_id, 200, f"greenPlug declined: state={data.get('state')}")
         return {"reservation_end_time": data.get("reservedUntil")}
 

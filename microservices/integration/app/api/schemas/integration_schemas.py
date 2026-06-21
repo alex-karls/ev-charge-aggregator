@@ -55,3 +55,15 @@ class EndpointCacheResponse(BaseModel):
     last_successful_sync: datetime | None = None
     response_code: int | None = None
     message: str = ""
+
+
+class RegisterEndpointResponse(BaseModel):
+    endpoint_id: int
+    provider_id: int
+    endpoint_name: str
+    api_base_url: str
+
+
+class EndpointListResponse(BaseModel):
+    items: list[RegisterEndpointResponse]
+    count: int

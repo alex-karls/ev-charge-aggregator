@@ -9,10 +9,20 @@ from app.application.ports import (
 from app.application.use_cases import (
     ApplyReservationConfirmedUseCase,
     ApplyReservationFailedUseCase,
+    CancelReservationUseCase,
     CreateReservationInput,
     CreateReservationUseCase,
     GetReservationByIdUseCase,
 )
+
+
+def cancel_reservation(
+    repository: ReservationRepository,
+    reservation_id: int,
+) -> ReservationResponse:
+    use_case = CancelReservationUseCase(repository)
+    reservation = use_case.execute(reservation_id)
+    return ReservationResponse.from_entity(reservation)
 
 
 def get_reservation_by_id(

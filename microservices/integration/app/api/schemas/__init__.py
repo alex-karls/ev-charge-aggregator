@@ -1,8 +1,10 @@
 from .integration_schemas import (
     EndpointCacheResponse,
+    EndpointListResponse,
     HealthResponse,
     PointListResponse,
     PointResponse,
+    RegisterEndpointResponse,
     ReservationRequestBody,
     ReservationResultResponse,
 )
@@ -14,4 +16,6 @@ __all__ = [
     "ReservationRequestBody",
     "ReservationResultResponse",
     "EndpointCacheResponse",
+    "RegisterEndpointResponse",
+    "EndpointListResponse",
 ]

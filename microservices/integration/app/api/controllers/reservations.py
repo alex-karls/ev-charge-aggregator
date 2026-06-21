@@ -4,8 +4,7 @@ from app.api.schemas import ReservationRequestBody, ReservationResultResponse
 from app.application.ports import EndpointRepository
 from app.application.use_cases import HandleReservationRequestedUseCase
 from app.domain.events import ReservationRequested
-from app.infrastructure.messaging.publisher_factory import get_publisher
-from app.infrastructure.reservation_client import HttpReservationClient
+
 
 
 def handle_reservation_requested(
@@ -23,13 +22,12 @@ def handle_reservation_requested(
 
     use_case = HandleReservationRequestedUseCase(
         endpoint_repo=endpoint_repo,
-        publisher=get_publisher(),
-        reservation_client=HttpReservationClient(),
     )
-    use_case.execute(event)
+    confirmed = use_case.execute(event)
+    status = "confirmed" if confirmed else "failed"
 
     return ReservationResultResponse(
         reservation_id=body.reservation_id,
-        status="processed",
-        message="Provider call completed; reservation service notified.",
+        status=status,
+        message="Provider confirmed." if confirmed else "Provider declined or unreachable.",
     )

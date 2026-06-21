@@ -1,10 +1,33 @@
 from __future__ import annotations
 
+import os
+from cryptography.fernet import Fernet
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.domain.entities import EndpointParameter, ProviderEndpoint
 from app.infrastructure.db.write_models import ApiInfoModel, EndpointParametersModel
+
+# Default key for development only. In production, provide via INTEGRATION_API_SECRET_KEY
+_SECRET_KEY_ENV = os.environ.get("INTEGRATION_API_SECRET_KEY", "b" + "A" * 42 + "=")
+try:
+    _fernet = Fernet(_SECRET_KEY_ENV)
+except Exception:
+    _fernet = Fernet(Fernet.generate_key())
+
+def encrypt_api_key(key: str) -> str:
+    if not key:
+        return key
+    return _fernet.encrypt(key.encode("utf-8")).decode("utf-8")
+
+def decrypt_api_key(encrypted: str) -> str:
+    if not encrypted:
+        return encrypted
+    try:
+        return _fernet.decrypt(encrypted.encode("utf-8")).decode("utf-8")
+    except Exception:
+        # If decryption fails (e.g., plain text from old DB), return as-is
+        return encrypted
 
 
 class SqlAlchemyEndpointRepository:
@@ -30,7 +53,7 @@ class SqlAlchemyEndpointRepository:
         if row is None:
             row = ApiInfoModel()
             self._session.add(row)
-        row.api_key = endpoint.api_key
+        row.api_key = encrypt_api_key(endpoint.api_key)
         row.api_base_url = endpoint.api_base_url
         row.endpoint_name = endpoint.endpoint_name
         row.provider_id = endpoint.provider_id
@@ -73,7 +96,7 @@ def _to_entity(row: ApiInfoModel) -> ProviderEndpoint:
     ]
     return ProviderEndpoint(
         endpoint_id=row.endpoint_id,
-        api_key=row.api_key,
+        api_key=decrypt_api_key(row.api_key),
         api_base_url=row.api_base_url,
         endpoint_name=row.endpoint_name,
         provider_id=row.provider_id,

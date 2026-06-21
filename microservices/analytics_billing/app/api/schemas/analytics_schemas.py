@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
@@ -17,7 +17,7 @@ class HealthResponse(BaseModel):
 class RecordPointClickRequest(BaseModel):
     point_id: int = Field(gt=0)
     provider_id: int = Field(gt=0)
-    clicked_at: datetime
+    clicked_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class ClickResponse(BaseModel):

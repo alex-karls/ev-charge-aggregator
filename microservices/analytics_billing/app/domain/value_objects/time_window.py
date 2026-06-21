@@ -20,7 +20,15 @@ class TimeWindow:
             )
 
     def contains(self, moment: datetime) -> bool:
-        """True when moment falls inside [from_, to)."""
+        """True when moment falls inside [from_, to).
+
+        Handles mixed tz-aware / tz-naive datetimes: if ``moment`` has no
+        tzinfo (e.g. stored in Postgres as UTC without zone info) it is
+        treated as UTC so comparison with the always-UTC ``from_`` / ``to``
+        bounds does not raise TypeError and silently return nothing.
+        """
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
         return self.from_ <= moment < self.to
 
 
