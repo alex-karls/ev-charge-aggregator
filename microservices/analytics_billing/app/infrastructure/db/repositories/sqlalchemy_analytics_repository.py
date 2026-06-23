@@ -25,7 +25,7 @@ class SqlAlchemyAnalyticsRepository:
         rows = self._session.scalars(select(AnalyticsModel)).all()
         return [_to_entity(row) for row in rows]
 
-    def list_by_provider_id(self, provider_id: int) -> list[Analytics]:
+    def list_by_provider_id(self, provider_id: str) -> list[Analytics]:
         rows = self._session.scalars(
             select(AnalyticsModel).where(AnalyticsModel.provider_id == provider_id)
         ).all()

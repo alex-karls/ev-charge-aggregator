@@ -10,7 +10,7 @@ class ReservationAdded:
 
     reservation_id: int
     point_id: int
-    provider_id: int
+    provider_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime
     status: str

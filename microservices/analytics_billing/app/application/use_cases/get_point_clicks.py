@@ -16,7 +16,7 @@ class GetPointClicksInput:
     """
 
     period: TimeWindow | None = None
-    provider_id: int | None = None
+    provider_id: str | None = None
 
 
 class GetPointClicksUseCase:

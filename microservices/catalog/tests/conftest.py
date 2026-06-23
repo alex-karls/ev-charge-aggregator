@@ -41,7 +41,7 @@ def reservation_added_use_case(
 def sample_snapshot() -> PointSnapshotUpserted:
     return PointSnapshotUpserted(
         point_id=1,
-        provider_id=10,
+        provider_id="10",
         lon=23.7275,
         lat=37.9838,
         location_name="Athens",

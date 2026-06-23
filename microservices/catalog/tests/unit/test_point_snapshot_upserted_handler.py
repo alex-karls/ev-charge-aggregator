@@ -24,6 +24,7 @@ def test_parse_point_snapshot_maps_contract_payload():
     )
 
     assert event.point_id == 101
+    assert event.provider_id == "1"
     assert event.status == "available"
     assert event.kwhprice == 0.42
     assert event.last_update is not None
@@ -36,6 +37,7 @@ def test_parse_point_snapshot_accepts_minimal_required_fields():
     )
 
     assert event.status is None
+    assert event.provider_id == "1"
     assert event.last_update is None
     assert event.location_name == ""
 

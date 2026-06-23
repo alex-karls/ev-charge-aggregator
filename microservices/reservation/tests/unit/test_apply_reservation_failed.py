@@ -20,7 +20,7 @@ def test_apply_failed_updates_status(
     result = create_reservation_use_case.execute(
         CreateReservationInput(
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             account_id="usr_3",
             reservation_start_time=start,
             reservation_end_time=end,

@@ -15,7 +15,7 @@ class CatalogPointModel(Base):
 
     catalog_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     point_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    provider_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    provider_id: Mapped[str] = mapped_column(String(40), nullable=False)
     lon: Mapped[float] = mapped_column(Float, nullable=False)
     lat: Mapped[float] = mapped_column(Float, nullable=False)
     location_name: Mapped[str] = mapped_column(String(255), nullable=False, default="")

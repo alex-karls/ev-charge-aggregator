@@ -9,7 +9,7 @@ class PointSnapshotUpserted:
     """Inbound payload for points.snapshot.upserted (integration → catalog)."""
 
     point_id: int
-    provider_id: int
+    provider_id: str
     lon: float
     lat: float
     status: str | None = None

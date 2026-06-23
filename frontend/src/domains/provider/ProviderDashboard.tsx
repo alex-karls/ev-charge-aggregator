@@ -23,7 +23,7 @@ function monthRange() {
   return { from: toLocalISO(start), to: toLocalISO(now) }
 }
 
-const PROVIDER_ID_MAP: Record<string, number> = { bluePlug: 1, redPlug: 2, greenPlug: 3 }
+const PROVIDER_ID_MAP: Record<string, string> = { bluePlug: '1', redPlug: '2', greenPlug: '3' }
 
 function DashboardPage() {
   const { token, full_name } = useAuth()
@@ -36,8 +36,8 @@ function DashboardPage() {
     const { from, to } = monthRange()
     const autoId = full_name ? PROVIDER_ID_MAP[full_name] : undefined
     const storedId = localStorage.getItem('ev_provider_id')
-    const pid = autoId ?? (storedId ? Number(storedId) : undefined)
-    const params: { from: string; to: string; provider_id?: number } = { from, to }
+    const pid = autoId ?? storedId ?? undefined
+    const params: { from: string; to: string; provider_id?: string } = { from, to }
     if (pid) params.provider_id = pid
     gateway.getProviderAnalytics(params, token)
       .then((data) => {
@@ -139,13 +139,13 @@ function AnalyticsPage() {
 
   const autoId = full_name ? PROVIDER_ID_MAP[full_name] : undefined
   const storedId = localStorage.getItem('ev_provider_id')
-  const pid = autoId ?? (storedId ? Number(storedId) : undefined)
+  const pid = autoId ?? storedId ?? undefined
 
   useEffect(() => {
     if (!token) return
     setLoading(true)
     setError(null)
-    const params: { from: string; to: string; provider_id?: number } = { from, to }
+    const params: { from: string; to: string; provider_id?: string } = { from, to }
     if (pid) params.provider_id = pid
     gateway.getProviderAnalytics(params, token)
       .then((data) => {
@@ -240,7 +240,7 @@ function InvoicesPage() {
   const { token, full_name } = useAuth()
   const pid = full_name ? PROVIDER_ID_MAP[full_name] : undefined
   const storedId = localStorage.getItem('ev_provider_id')
-  const providerId = pid ?? (storedId ? Number(storedId) : undefined)
+  const providerId = pid ?? storedId ?? undefined
 
   const [result, setResult] = useState<AnalyticsBilling | null>(null)
   const [generating, setGenerating] = useState(false)
@@ -328,7 +328,7 @@ function IntegrationsPage() {
     setSuccess(null)
     setError(null)
     try {
-      const derivedId = PROVIDER_ID_MAP[name] ?? 1
+      const derivedId = PROVIDER_ID_MAP[name] ?? '1'
       const form = new FormData()
       form.append('api_key', apiKey)
       form.append('provider_id', String(derivedId))
@@ -348,7 +348,7 @@ function IntegrationsPage() {
         const body = await res.json().catch(() => ({}))
         throw new Error((body as { detail?: string }).detail ?? `Failed (${res.status})`)
       }
-      const data = await res.json() as { endpoint_id: number; endpoint_name: string; provider_id: number; api_base_url: string }
+      const data = await res.json() as { endpoint_id: number; endpoint_name: string; provider_id: string; api_base_url: string }
       localStorage.setItem('ev_provider_id', String(data.provider_id))
       setSuccess(`Connected as ${data.endpoint_name}.`)
       setApiKey('')

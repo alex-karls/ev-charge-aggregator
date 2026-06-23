@@ -234,7 +234,7 @@ function ReserveModal({ point, accountId, token, onClose, onSuccess }: ReserveMo
     try {
       const end = new Date(start.getTime() + durationMins * 60000)
       const res = await gateway.createReservation(
-        { point_id: point.point_id, provider_id: point.provider_id, account_id: accountId, reservation_start_time: start.toISOString(), reservation_end_time: end.toISOString() },
+        { point_id: point.point_id, provider_id: String(point.provider_id), account_id: accountId, reservation_start_time: start.toISOString(), reservation_end_time: end.toISOString() },
         token,
       )
       onSuccess(res)
@@ -425,7 +425,7 @@ function Sidebar({
                       if (!acc.has(key)) acc.set(key, [])
                       acc.get(key)!.push(p)
                       return acc
-                    }, new globalThis.Map<number, ChargingPoint[]>())
+                    }, new globalThis.Map<string, ChargingPoint[]>())
                   ).map(([, providerPoints]) => {
                     const name = providerPoints[0].provider_name || `Provider #${providerPoints[0].provider_id}`
                     const price = providerPoints[0].kwhprice
@@ -538,11 +538,11 @@ export function PointsMapPage() {
     setTimeout(() => {
       cardRefs.current[g.key]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     }, 80)
-    const seen = new Set<number>()
+    const seen = new Set<string>()
     g.points.forEach((p) => {
       if (!seen.has(p.provider_id)) {
         seen.add(p.provider_id)
-        gateway.recordClick(p.point_id, p.provider_id).catch(() => {})
+        gateway.recordClick(p.point_id, String(p.provider_id)).catch(() => {})
       }
     })
   }, [])

@@ -13,7 +13,7 @@ def red_endpoint() -> ProviderEndpoint:
         api_key="test-key",
         api_base_url=SERVER,
         endpoint_name="redPlug",
-        provider_id=1,
+        provider_id="1",
     )
 
 

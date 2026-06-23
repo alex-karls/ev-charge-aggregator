@@ -15,7 +15,7 @@ class ReservationReadModelRow(Base):
 
     reservation_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     point_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    provider_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    provider_id: Mapped[str] = mapped_column(String(40), nullable=False)
     reservation_start_time: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
     )

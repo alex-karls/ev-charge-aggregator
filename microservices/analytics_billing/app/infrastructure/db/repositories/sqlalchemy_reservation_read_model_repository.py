@@ -32,7 +32,7 @@ class SqlAlchemyReservationReadModelRepository:
         rows = self._session.scalars(select(ReservationReadModelRow)).all()
         return [_to_entity(row) for row in rows]
 
-    def list_by_provider_id(self, provider_id: int) -> list[ReservationReadModel]:
+    def list_by_provider_id(self, provider_id: str) -> list[ReservationReadModel]:
         rows = self._session.scalars(
             select(ReservationReadModelRow).where(
                 ReservationReadModelRow.provider_id == provider_id

@@ -20,21 +20,21 @@ def test_get_clicks_filters_by_provider_and_period(
     get_clicks_use_case,
 ):
     record_click_use_case.execute(
-        RecordPointClickInput(point_id=10, provider_id=2, clicked_at=_june_moment())
+        RecordPointClickInput(point_id=10, provider_id="2", clicked_at=_june_moment())
     )
     record_click_use_case.execute(
-        RecordPointClickInput(point_id=11, provider_id=3, clicked_at=_june_moment())
+        RecordPointClickInput(point_id=11, provider_id="3", clicked_at=_june_moment())
     )
     record_click_use_case.execute(
         RecordPointClickInput(
             point_id=12,
-            provider_id=2,
+            provider_id="2",
             clicked_at=datetime(2026, 5, 31, 23, 0, tzinfo=timezone.utc),
         )
     )
 
     clicks = get_clicks_use_case.execute(
-        GetPointClicksInput(period=_june_window(), provider_id=2)
+        GetPointClicksInput(period=_june_window(), provider_id="2")
     )
 
     assert len(clicks) == 1
@@ -46,10 +46,10 @@ def test_get_clicks_without_filters_returns_all(
     get_clicks_use_case,
 ):
     record_click_use_case.execute(
-        RecordPointClickInput(point_id=10, provider_id=2, clicked_at=_june_moment())
+        RecordPointClickInput(point_id=10, provider_id="2", clicked_at=_june_moment())
     )
     record_click_use_case.execute(
-        RecordPointClickInput(point_id=11, provider_id=3, clicked_at=_june_moment())
+        RecordPointClickInput(point_id=11, provider_id="3", clicked_at=_june_moment())
     )
 
     clicks = get_clicks_use_case.execute(GetPointClicksInput())

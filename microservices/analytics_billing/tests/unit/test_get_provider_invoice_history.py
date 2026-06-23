@@ -26,16 +26,16 @@ def test_get_provider_invoice_history_filters_by_overlap(
 ):
     may = _window(5)
     june = _window(6)
-    create_invoice_use_case.execute(CreateProviderInvoiceInput(provider_id=2, period=may))
-    create_invoice_use_case.execute(CreateProviderInvoiceInput(provider_id=2, period=june))
-    create_invoice_use_case.execute(CreateProviderInvoiceInput(provider_id=3, period=june))
+    create_invoice_use_case.execute(CreateProviderInvoiceInput(provider_id="2", period=may))
+    create_invoice_use_case.execute(CreateProviderInvoiceInput(provider_id="2", period=june))
+    create_invoice_use_case.execute(CreateProviderInvoiceInput(provider_id="3", period=june))
 
     query = TimeWindow(
         from_=datetime(2026, 6, 15, 0, 0, tzinfo=timezone.utc),
         to=datetime(2026, 7, 1, 0, 0, tzinfo=timezone.utc),
     )
     rows = get_invoice_history_use_case.execute(
-        GetProviderInvoiceHistoryInput(provider_id=2, period=query)
+        GetProviderInvoiceHistoryInput(provider_id="2", period=query)
     )
 
     assert len(rows) == 1
@@ -47,10 +47,10 @@ def test_get_provider_invoice_history_without_filters_returns_all(
     get_invoice_history_use_case,
 ):
     create_invoice_use_case.execute(
-        CreateProviderInvoiceInput(provider_id=2, period=_window(5))
+        CreateProviderInvoiceInput(provider_id="2", period=_window(5))
     )
     create_invoice_use_case.execute(
-        CreateProviderInvoiceInput(provider_id=3, period=_window(6))
+        CreateProviderInvoiceInput(provider_id="3", period=_window(6))
     )
 
     rows = get_invoice_history_use_case.execute(GetProviderInvoiceHistoryInput())

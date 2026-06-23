@@ -12,7 +12,7 @@ class RecordPointClickInput:
     """Input from gateway sync call on point detail view."""
 
     point_id: int
-    provider_id: int
+    provider_id: str
     clicked_at: datetime
 
 

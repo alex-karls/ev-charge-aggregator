@@ -13,8 +13,8 @@ def _provider_ids_with_usage_in_period(
     analytics_repository,
     reservation_repository,
     period: TimeWindow,
-) -> set[int]:
-    provider_ids: set[int] = set()
+) -> set[str]:
+    provider_ids: set[str] = set()
     for click in analytics_repository.list_all():
         if period.contains(click.date):
             provider_ids.add(click.provider_id)

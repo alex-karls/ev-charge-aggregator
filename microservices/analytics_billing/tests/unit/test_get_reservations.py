@@ -16,7 +16,7 @@ def _june_window() -> TimeWindow:
 def _reservation(
     reservation_id: int,
     *,
-    provider_id: int = 2,
+    provider_id: str = "2",
     status: str = "confirmed",
     start: datetime | None = None,
 ) -> ReservationAdded:
@@ -36,13 +36,13 @@ def test_get_reservations_filters_by_provider_period_and_status(
     apply_reservation_added_use_case: ApplyReservationAddedUseCase,
     get_reservations_use_case,
 ):
-    apply_reservation_added_use_case.execute(_reservation(1, provider_id=2, status="confirmed"))
-    apply_reservation_added_use_case.execute(_reservation(2, provider_id=2, status="failed"))
-    apply_reservation_added_use_case.execute(_reservation(3, provider_id=3, status="confirmed"))
+    apply_reservation_added_use_case.execute(_reservation(1, provider_id="2", status="confirmed"))
+    apply_reservation_added_use_case.execute(_reservation(2, provider_id="2", status="failed"))
+    apply_reservation_added_use_case.execute(_reservation(3, provider_id="3", status="confirmed"))
     apply_reservation_added_use_case.execute(
         _reservation(
             4,
-            provider_id=2,
+            provider_id="2",
             status="confirmed",
             start=datetime(2026, 5, 1, 10, 0, tzinfo=timezone.utc),
         )
@@ -51,7 +51,7 @@ def test_get_reservations_filters_by_provider_period_and_status(
     rows = get_reservations_use_case.execute(
         GetReservationsInput(
             period=_june_window(),
-            provider_id=2,
+            provider_id="2",
             status=ReservationStatus.CONFIRMED,
         )
     )

@@ -23,7 +23,7 @@ class InMemoryChargingPointRepository:
         self,
         *,
         status: PointStatus | None = None,
-        provider_id: int | None = None,
+        provider_id: str | None = None,
         lat: float | None = None,
         lon: float | None = None,
         radius_km: float | None = None,

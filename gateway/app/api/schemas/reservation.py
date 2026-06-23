@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 class ReservationRequest(BaseModel):
     point_id: int = Field(gt=0)
-    provider_id: int = Field(gt=0)
+    provider_id: str
     account_id: str = Field(
         min_length=1,
         description=(
@@ -19,4 +19,4 @@ class ReservationRequest(BaseModel):
 
 class RecordClickRequest(BaseModel):
     point_id: int = Field(gt=0)
-    provider_id: int = Field(gt=0)
+    provider_id: str

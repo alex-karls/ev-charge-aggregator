@@ -6,12 +6,12 @@ class IntegrationError(Exception):
 
 
 class EndpointNotFoundError(IntegrationError):
-    def __init__(self, provider_id: int) -> None:
+    def __init__(self, provider_id: str) -> None:
         super().__init__(f"No endpoint configured for provider_id={provider_id}")
 
 
 class ProviderError(IntegrationError):
-    def __init__(self, provider_id: int, status_code: int, message: str = "") -> None:
+    def __init__(self, provider_id: str, status_code: int, message: str = "") -> None:
         detail = f"Provider {provider_id} returned HTTP {status_code}"
         if message:
             detail += f": {message}"

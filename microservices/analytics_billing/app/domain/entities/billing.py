@@ -17,15 +17,13 @@ class Billing:
     The price is computed by PricingEngine before persisting.
     """
 
-    provider_id: int
+    provider_id: str
     price: float
     start_time: datetime
     end_time: datetime
     invoice_id: int = 0
 
     def __post_init__(self) -> None:
-        if self.provider_id <= 0:
-            raise ValueError("provider_id must be positive")
         if self.price < 0:
             raise ValueError("price cannot be negative")
         if self.end_time <= self.start_time:
@@ -35,7 +33,7 @@ class Billing:
     def create(
         cls,
         *,
-        provider_id: int,
+        provider_id: str,
         price: float,
         start_time: datetime,
         end_time: datetime,

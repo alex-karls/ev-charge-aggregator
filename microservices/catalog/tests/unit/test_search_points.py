@@ -5,13 +5,13 @@ from app.domain.enums import PointStatus
 
 def _seed_points(upsert: UpsertPointSnapshotUseCase) -> None:
     upsert.execute(
-        PointSnapshotUpserted(1, 10, 23.7, 37.9, status="available")
+        PointSnapshotUpserted(1, "10", 23.7, 37.9, status="available")
     )
     upsert.execute(
-        PointSnapshotUpserted(2, 10, 23.8, 37.95, status="charging")
+        PointSnapshotUpserted(2, "10", 23.8, 37.95, status="charging")
     )
     upsert.execute(
-        PointSnapshotUpserted(3, 20, 25.0, 40.0, status="available")
+        PointSnapshotUpserted(3, "20", 25.0, 40.0, status="available")
     )
 
 
@@ -34,7 +34,7 @@ def test_search_filters_by_provider_id(
 ):
     _seed_points(upsert_use_case)
 
-    results = search_use_case.execute(PointSearchParams(provider_id=10))
+    results = search_use_case.execute(PointSearchParams(provider_id="10"))
 
     assert len(results) == 2
     assert {p.point_id for p in results} == {1, 2}

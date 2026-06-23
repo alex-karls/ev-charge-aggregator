@@ -18,7 +18,7 @@ def test_upsert_updates_existing_point(upsert_use_case: UpsertPointSnapshotUseCa
     updated = upsert_use_case.execute(
         PointSnapshotUpserted(
             point_id=1,
-            provider_id=10,
+            provider_id="10",
             lon=23.7275,
             lat=37.9838,
             status="charging",
@@ -34,7 +34,7 @@ def test_upsert_unknown_provider_status_becomes_unknown(upsert_use_case: UpsertP
     point = upsert_use_case.execute(
         PointSnapshotUpserted(
             point_id=2,
-            provider_id=10,
+            provider_id="10",
             lon=23.0,
             lat=38.0,
             status="provider-custom-code",

@@ -18,7 +18,7 @@ class InMemoryAnalyticsRepository:
     def list_all(self) -> list[Analytics]:
         return list(self._store.values())
 
-    def list_by_provider_id(self, provider_id: int) -> list[Analytics]:
+    def list_by_provider_id(self, provider_id: str) -> list[Analytics]:
         return [
             click for click in self._store.values() if click.provider_id == provider_id
         ]

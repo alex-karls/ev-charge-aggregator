@@ -182,7 +182,7 @@ def test_protected_route_rejects_wrong_role(client: TestClient):
         headers={"Authorization": f"Bearer {_token(['provider'])}"},
         json={
             "point_id": 101,
-            "provider_id": 1,
+            "provider_id": "1",
             "account_id": "usr_test",
             "reservation_start_time": "2026-06-15T10:00:00Z",
             "reservation_end_time": "2026-06-15T12:00:00Z",
@@ -201,7 +201,7 @@ def test_reservation_uses_jwt_subject_as_account_id(
         headers={"Authorization": f"Bearer {_token(['consumer'], subject='usr_abc')}"},
         json={
             "point_id": 101,
-            "provider_id": 1,
+            "provider_id": "1",
             "account_id": "ignored-by-gateway",
             "reservation_start_time": "2026-06-15T10:00:00Z",
             "reservation_end_time": "2026-06-15T12:00:00Z",

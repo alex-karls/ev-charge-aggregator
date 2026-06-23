@@ -14,5 +14,5 @@ class BillingRepository(Protocol):
     def list_all(self) -> list[Billing]:
         """Return every stored invoice row."""
 
-    def list_by_provider_id(self, provider_id: int) -> list[Billing]:
+    def list_by_provider_id(self, provider_id: str) -> list[Billing]:
         """Return invoice rows for one provider."""

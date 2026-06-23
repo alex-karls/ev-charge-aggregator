@@ -18,7 +18,7 @@ def parse_reservation_added_payload(payload: dict) -> ReservationAdded:
     try:
         reservation_id = int(payload["reservation_id"])
         point_id = int(payload["point_id"])
-        provider_id = int(payload["provider_id"])
+        provider_id = str(payload["provider_id"])
         start_time = _parse_datetime(str(payload["reservation_start_time"]))
         end_time = _parse_datetime(str(payload["reservation_end_time"]))
         status = str(payload["status"]).strip().lower()

@@ -13,7 +13,7 @@ class ApiInfoModel(Base):
     api_key: Mapped[str] = mapped_column(String(512), nullable=False)
     api_base_url: Mapped[str] = mapped_column(String(512), nullable=False)
     endpoint_name: Mapped[str] = mapped_column(String(128), nullable=False)
-    provider_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    provider_id: Mapped[str] = mapped_column(String(40), nullable=False)
 
     parameters: Mapped[list["EndpointParametersModel"]] = relationship(
         "EndpointParametersModel",

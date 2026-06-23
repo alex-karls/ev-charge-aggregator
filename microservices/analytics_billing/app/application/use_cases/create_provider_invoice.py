@@ -16,7 +16,7 @@ from app.domain.value_objects import TimeWindow
 class CreateProviderInvoiceInput:
     """Snapshot provider usage in a period and persist one invoice row."""
 
-    provider_id: int
+    provider_id: str
     period: TimeWindow
 
 

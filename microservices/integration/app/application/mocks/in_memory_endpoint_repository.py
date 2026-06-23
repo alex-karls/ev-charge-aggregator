@@ -7,7 +7,7 @@ class InMemoryEndpointRepository:
     def __init__(self) -> None:
         self._store: dict[int, ProviderEndpoint] = {}
 
-    def get_by_provider_id(self, provider_id: int) -> ProviderEndpoint | None:
+    def get_by_provider_id(self, provider_id: str) -> ProviderEndpoint | None:
         return self._store.get(provider_id)
 
     def list_all(self) -> list[ProviderEndpoint]:

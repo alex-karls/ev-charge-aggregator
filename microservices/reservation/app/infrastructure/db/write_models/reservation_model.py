@@ -14,7 +14,7 @@ class ReservationModel(Base):
 
     reservation_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     point_id: Mapped[int] = mapped_column(Integer, nullable=False)
-    provider_id: Mapped[int] = mapped_column(Integer, nullable=False)
+    provider_id: Mapped[str] = mapped_column(String(40), nullable=False)
     account_id: Mapped[str] = mapped_column(String(40), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     reservation_start_time: Mapped[datetime] = mapped_column(

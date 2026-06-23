@@ -15,7 +15,7 @@ def test_apply_reservation_added_persists_read_model(
         ReservationAdded(
             reservation_id=7,
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             reservation_start_time=start,
             reservation_end_time=end,
             status="confirmed",
@@ -37,7 +37,7 @@ def test_apply_reservation_added_stores_failed_outcome(
         ReservationAdded(
             reservation_id=8,
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             reservation_start_time=start,
             reservation_end_time=end,
             status="failed",

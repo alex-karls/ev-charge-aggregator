@@ -20,11 +20,11 @@ def test_get_provider_invoice_returns_exact_period_match(
 ):
     period = _june_window()
     created = create_invoice_use_case.execute(
-        CreateProviderInvoiceInput(provider_id=2, period=period)
+        CreateProviderInvoiceInput(provider_id="2", period=period)
     )
 
     found = get_invoice_use_case.execute(
-        GetProviderInvoiceInput(provider_id=2, period=period)
+        GetProviderInvoiceInput(provider_id="2", period=period)
     )
 
     assert found is not None
@@ -36,7 +36,7 @@ def test_get_provider_invoice_returns_none_when_period_differs(
     get_invoice_use_case,
 ):
     create_invoice_use_case.execute(
-        CreateProviderInvoiceInput(provider_id=2, period=_june_window())
+        CreateProviderInvoiceInput(provider_id="2", period=_june_window())
     )
 
     other_period = TimeWindow(
@@ -44,7 +44,7 @@ def test_get_provider_invoice_returns_none_when_period_differs(
         to=datetime(2026, 6, 1, 0, 0, tzinfo=timezone.utc),
     )
     found = get_invoice_use_case.execute(
-        GetProviderInvoiceInput(provider_id=2, period=other_period)
+        GetProviderInvoiceInput(provider_id="2", period=other_period)
     )
 
     assert found is None

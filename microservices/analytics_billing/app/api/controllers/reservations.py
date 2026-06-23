@@ -11,7 +11,7 @@ def list_reservations(
     repository: ReservationReadModelRepository,
     *,
     period: TimeWindow | None,
-    provider_id: int | None,
+    provider_id: str | None,
     status: ReservationStatus | None,
 ) -> ReservationListResponse:
     rows = GetReservationsUseCase(repository).execute(

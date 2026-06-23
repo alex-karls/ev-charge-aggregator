@@ -10,7 +10,7 @@ def list_clicks(
     repository: AnalyticsRepository,
     *,
     period: TimeWindow | None,
-    provider_id: int | None,
+    provider_id: str | None,
 ) -> ClickListResponse:
     clicks = GetPointClicksUseCase(repository).execute(
         GetPointClicksInput(period=period, provider_id=provider_id)

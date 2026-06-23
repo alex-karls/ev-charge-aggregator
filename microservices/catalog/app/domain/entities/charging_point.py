@@ -19,7 +19,7 @@ class ChargingPoint:
     """Charging point in the catalog (v0.1 class diagram / draft.md)."""
 
     point_id: int
-    provider_id: int
+    provider_id: str
     lon: float
     lat: float
     status: PointStatus
@@ -53,7 +53,7 @@ class ChargingPoint:
     def update_snapshot(
         self,
         *,
-        provider_id: int | None = None,
+        provider_id: str | None = None,
         lon: float | None = None,
         lat: float | None = None,
         location_name: str | None = None,

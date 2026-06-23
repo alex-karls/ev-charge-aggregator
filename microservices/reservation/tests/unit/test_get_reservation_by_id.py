@@ -19,12 +19,12 @@ def test_get_by_id_returns_reservation(
     created = create_reservation_use_case.execute(
         CreateReservationInput(
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             account_id="usr_3",
             reservation_start_time=start,
             reservation_end_time=end,
         )
-    ).reservation
+    )
 
     get = GetReservationByIdUseCase(repository)
     found = get.execute(created.reservation_id)

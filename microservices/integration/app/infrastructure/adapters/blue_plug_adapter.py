@@ -38,7 +38,7 @@ class BluePlugAdapter:
             raise ProviderError(endpoint.provider_id, 200, f"bluePlug declined: status={data.get('currentStatus')}")
         return {"reservation_end_time": data.get("reservationEnd")}
 
-    def normalize_point(self, raw: dict, provider_id: int) -> dict:
+    def normalize_point(self, raw: dict, provider_id: str) -> dict:
         # geo is [lon, lat] — confirmed from live data matching redPlug long/lat
         geo = raw.get("geo") or []
         lon = _f(geo[0]) if len(geo) > 0 else None
@@ -59,7 +59,7 @@ class BluePlugAdapter:
         }
 
 
-def _get(url: str, api_key: str, provider_id: int) -> httpx.Response:
+def _get(url: str, api_key: str, provider_id: str) -> httpx.Response:
     try:
         resp = httpx.get(url, headers=_headers(api_key), timeout=_TIMEOUT)
         resp.raise_for_status()
@@ -70,7 +70,7 @@ def _get(url: str, api_key: str, provider_id: int) -> httpx.Response:
         raise ProviderError(provider_id, 0, str(exc)) from exc
 
 
-def _post(url: str, params: dict, api_key: str, provider_id: int) -> httpx.Response:
+def _post(url: str, params: dict, api_key: str, provider_id: str) -> httpx.Response:
     try:
         resp = httpx.post(url, params=params, headers=_headers(api_key), timeout=_TIMEOUT)
         resp.raise_for_status()

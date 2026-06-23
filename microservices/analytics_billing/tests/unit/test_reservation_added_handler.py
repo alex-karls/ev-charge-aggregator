@@ -21,7 +21,7 @@ def test_parse_reservation_added_maps_contract_payload():
 
     assert event.reservation_id == 7
     assert event.point_id == 101
-    assert event.provider_id == 2
+    assert event.provider_id == "2"
     assert event.status == "confirmed"
     assert event.reservation_start_time == datetime.fromisoformat(
         "2026-06-15T10:00:00+03:00"

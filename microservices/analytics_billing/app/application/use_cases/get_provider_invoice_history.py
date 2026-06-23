@@ -15,7 +15,7 @@ class GetProviderInvoiceHistoryInput:
     period=None returns every stored invoice for the selected provider scope.
     """
 
-    provider_id: int | None = None
+    provider_id: str | None = None
     period: TimeWindow | None = None
 
 

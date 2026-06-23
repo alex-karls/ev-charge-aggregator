@@ -174,7 +174,7 @@ async def me(
 async def points(
     request: Request,
     status: str | None = Query(default=None),
-    provider_id: int | None = Query(default=None, gt=0),
+    provider_id: str | None = Query(default=None),
     lat: float | None = Query(default=None, ge=-90, le=90),
     lon: float | None = Query(default=None, ge=-180, le=180),
     radius_km: float | None = Query(default=None, gt=0),
@@ -237,7 +237,7 @@ async def upload_integration_openapi(
     request: Request,
     yaml_file: UploadFile = File(...),
     api_key: str = Form(...),
-    provider_id: int = Form(..., gt=0),
+    provider_id: str = Form(...),
     endpoint_name: str = Form(...),
     _user: AuthenticatedUser = Depends(require_roles("provider")),
 ):
@@ -254,7 +254,7 @@ async def upload_integration_openapi(
         "/integrations/openapi",
         data={
             "api_key": api_key,
-            "provider_id": str(provider_id),
+            "provider_id": provider_id,
             "endpoint_name": endpoint_name,
         },
         files={
@@ -293,7 +293,7 @@ async def provider_analytics(
     request: Request,
     from_: datetime = Query(alias="from"),
     to: datetime = Query(),
-    provider_id: int = Query(..., gt=0),
+    provider_id: str = Query(...),
     _user: AuthenticatedUser = Depends(require_roles("provider")),
 ):
     params: dict[str, Any] = {"from": from_.isoformat(), "to": to.isoformat(), "provider_id": provider_id}
@@ -328,7 +328,7 @@ async def operator_dashboard(
     request: Request,
     from_: datetime | None = Query(default=None, alias="from"),
     to: datetime | None = Query(default=None),
-    provider_id: int | None = Query(default=None, gt=0),
+    provider_id: str | None = Query(default=None),
     _user: AuthenticatedUser = Depends(require_roles("operator")),
 ):
     params: dict[str, Any] = {}
@@ -366,7 +366,7 @@ async def provider_billing(
     request: Request,
     from_: datetime = Query(alias="from"),
     to: datetime = Query(),
-    provider_id: int = Query(gt=0),
+    provider_id: str = Query(...),
     _user: AuthenticatedUser = Depends(require_roles("provider")),
 ):
     params: dict[str, Any] = {

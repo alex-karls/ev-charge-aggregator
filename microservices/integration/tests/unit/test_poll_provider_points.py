@@ -53,7 +53,7 @@ def test_published_payload_has_required_fields(endpoint_repo, cache_repo):
 
     _, payload = publisher.publish.call_args[0]
     assert payload["point_id"] == 5
-    assert payload["provider_id"] == 1
+    assert payload["provider_id"] == "1"
     assert payload["lat"] == 37.9
     assert payload["lon"] == 23.7
 
@@ -61,7 +61,7 @@ def test_published_payload_has_required_fields(endpoint_repo, cache_repo):
 def test_skips_point_missing_lat_lon(endpoint_repo, cache_repo):
     adapter = MagicMock()
     adapter.fetch_points.return_value = [{"id": 1}]
-    adapter.normalize_point.return_value = {"point_id": 1, "provider_id": 1, "lat": None, "lon": None}
+    adapter.normalize_point.return_value = {"point_id": 1, "provider_id": "1", "lat": None, "lon": None}
     publisher = MagicMock()
     uc = PollProviderPointsUseCase(endpoint_repo, cache_repo, publisher)
 
@@ -130,8 +130,8 @@ def test_cache_is_written_even_on_provider_error(endpoint_repo, cache_repo):
 
 def test_polls_all_registered_providers(cache_repo):
     repo = InMemoryEndpointRepository()
-    repo.save(ProviderEndpoint(1, "key1", "https://davinci.softlab.ntua.gr/saas26", "redPlug", 1))
-    repo.save(ProviderEndpoint(2, "key2", "https://davinci.softlab.ntua.gr/saas26", "greenPlug", 2))
+    repo.save(ProviderEndpoint(1, "key1", "https://davinci.softlab.ntua.gr/saas26", "redPlug", "1"))
+    repo.save(ProviderEndpoint(2, "key2", "https://davinci.softlab.ntua.gr/saas26", "greenPlug", "2"))
 
     adapter = _mock_adapter([{"id": 1, "lat": 37.9, "lon": 23.7}])
     publisher = MagicMock()

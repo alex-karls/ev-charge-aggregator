@@ -13,7 +13,7 @@ def search_points(
     repository: ChargingPointRepository,
     *,
     status: str | None = None,
-    provider_id: int | None = None,
+    provider_id: str | None = None,
     lat: float | None = None,
     lon: float | None = None,
     radius_km: float | None = None,

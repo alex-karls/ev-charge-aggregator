@@ -47,7 +47,7 @@ export interface HealthResponse {
 
 export interface ChargingPoint {
   point_id: number
-  provider_id: number
+  provider_id: string
   lon: number
   lat: number
   status: string
@@ -64,7 +64,7 @@ export interface ChargingPoint {
 export interface Reservation {
   reservation_id: number
   point_id: number
-  provider_id: number
+  provider_id: string
   account_id: string
   reservation_start_time: string
   reservation_end_time: string
@@ -74,7 +74,7 @@ export interface Reservation {
 export interface AnalyticsReservation {
   reservation_id: number
   point_id: number
-  provider_id: number
+  provider_id: string
   reservation_start_time: string
   reservation_end_time: string
   status: string
@@ -88,7 +88,7 @@ export interface AnalyticsReservationList {
 export interface AnalyticsClick {
   analytics_id: number
   point_id: number
-  provider_id: number
+  provider_id: string
   date: string
 }
 
@@ -99,7 +99,7 @@ export interface AnalyticsClickList {
 
 export interface AnalyticsBilling {
   invoice_id: number
-  provider_id: number
+  provider_id: string
   price: number
   start_time: string
   end_time: string
@@ -205,7 +205,7 @@ export const gateway = {
 
   getPoints(params?: {
     status?: string
-    provider_id?: number
+    provider_id?: string
     lat?: number
     lon?: number
     radius_km?: number
@@ -224,7 +224,7 @@ export const gateway = {
   createReservation(
     payload: {
       point_id: number
-      provider_id: number
+      provider_id: string
       account_id: string
       reservation_start_time: string
       reservation_end_time: string
@@ -242,7 +242,7 @@ export const gateway = {
     return request<Reservation>(`/reservations/${id}`, {}, token)
   },
 
-  recordClick(point_id: number, provider_id: number): Promise<void> {
+  recordClick(point_id: number, provider_id: string): Promise<void> {
     return request<void>('/usage/point-clicked', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -255,7 +255,7 @@ export const gateway = {
   },
 
   getProviderAnalytics(
-    params?: { from?: string; to?: string; provider_id?: number },
+    params?: { from?: string; to?: string; provider_id?: string },
     token?: string,
   ): Promise<{ reservations: AnalyticsReservationList; clicks: AnalyticsClickList }> {
     const qs = params
@@ -273,13 +273,13 @@ export const gateway = {
   },
 
 
-  generateInvoice(params: { provider_id: number; from: string; to: string }, token: string): Promise<AnalyticsBilling> {
+  generateInvoice(params: { provider_id: string; from: string; to: string }, token: string): Promise<AnalyticsBilling> {
     const qs = '?' + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
     return request<AnalyticsBilling>(`/provider/billing${qs}`, {}, token)
   },
 
   getOperatorDashboard(
-    params?: { from?: string; to?: string; provider_id?: number },
+    params?: { from?: string; to?: string; provider_id?: string },
     token?: string,
   ): Promise<{ reservations: AnalyticsReservationList; clicks: AnalyticsClickList }> {
     const qs = params

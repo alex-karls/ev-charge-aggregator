@@ -38,7 +38,7 @@ class GreenPlugAdapter:
             raise ProviderError(endpoint.provider_id, 200, f"greenPlug declined: state={data.get('state')}")
         return {"reservation_end_time": data.get("reservedUntil")}
 
-    def normalize_point(self, raw: dict, provider_id: int) -> dict:
+    def normalize_point(self, raw: dict, provider_id: str) -> dict:
         coords = raw.get("coords") or {}
         return {
             "point_id": raw.get("id"),
@@ -56,7 +56,7 @@ class GreenPlugAdapter:
         }
 
 
-def _get(url: str, api_key: str, provider_id: int) -> httpx.Response:
+def _get(url: str, api_key: str, provider_id: str) -> httpx.Response:
     try:
         resp = httpx.get(url, headers=_headers(api_key), timeout=_TIMEOUT)
         resp.raise_for_status()
@@ -67,7 +67,7 @@ def _get(url: str, api_key: str, provider_id: int) -> httpx.Response:
         raise ProviderError(provider_id, 0, str(exc)) from exc
 
 
-def _post_json(url: str, body: dict, api_key: str, provider_id: int) -> httpx.Response:
+def _post_json(url: str, body: dict, api_key: str, provider_id: str) -> httpx.Response:
     try:
         resp = httpx.post(url, json=body, headers=_headers(api_key), timeout=_TIMEOUT)
         resp.raise_for_status()

@@ -51,7 +51,7 @@ def record_point_click(
 @router.get("/clicks", response_model=ClickListResponse, tags=["analytics"])
 def list_clicks(
     period: TimeWindow | None = Depends(resolve_optional_period),
-    provider_id: int | None = Query(default=None, gt=0),
+    provider_id: str | None = Query(default=None),
     repository: AnalyticsRepository = Depends(get_analytics_repository),
 ) -> ClickListResponse:
     return clicks_controller.list_clicks(
@@ -64,7 +64,7 @@ def list_clicks(
 @router.get("/reservations", response_model=ReservationListResponse, tags=["analytics"])
 def list_reservations(
     period: TimeWindow | None = Depends(resolve_optional_period),
-    provider_id: int | None = Query(default=None, gt=0),
+    provider_id: str | None = Query(default=None),
     status: ReservationStatus | None = Query(default=None),
     repository: ReservationReadModelRepository = Depends(
         get_reservation_read_model_repository
@@ -81,7 +81,7 @@ def list_reservations(
 @router.get("/provider/analytics", tags=["analytics"])
 def provider_analytics(
     period: TimeWindow | None = Depends(resolve_optional_period),
-    provider_id: int | None = Query(default=None, gt=0),
+    provider_id: str | None = Query(default=None),
     reservation_repository: ReservationReadModelRepository = Depends(get_reservation_read_model_repository),
     analytics_repository: AnalyticsRepository = Depends(get_analytics_repository),
 ) -> dict:
@@ -95,7 +95,7 @@ def provider_analytics(
 
 @router.get("/billing", response_model=BillingResponse, tags=["billing"])
 def get_or_create_invoice(
-    provider_id: int = Query(..., gt=0),
+    provider_id: str = Query(...),
     period: TimeWindow = Depends(resolve_required_period),
     analytics_repository: AnalyticsRepository = Depends(get_analytics_repository),
     reservation_repository: ReservationReadModelRepository = Depends(

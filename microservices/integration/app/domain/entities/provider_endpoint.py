@@ -24,7 +24,7 @@ class ProviderEndpoint:
     api_key: str
     api_base_url: str
     endpoint_name: str
-    provider_id: int
+    provider_id: str
     parameters: list[EndpointParameter] = field(default_factory=list)
 
     @property

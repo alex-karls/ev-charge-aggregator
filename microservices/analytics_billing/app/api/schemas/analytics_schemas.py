@@ -16,7 +16,7 @@ class HealthResponse(BaseModel):
 
 class RecordPointClickRequest(BaseModel):
     point_id: int = Field(gt=0)
-    provider_id: int = Field(gt=0)
+    provider_id: str
     clicked_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
@@ -25,7 +25,7 @@ class ClickResponse(BaseModel):
 
     analytics_id: int
     point_id: int
-    provider_id: int
+    provider_id: str
     date: datetime
 
     @field_serializer("date")
@@ -58,7 +58,7 @@ class ClickListResponse(BaseModel):
 class ReservationResponse(BaseModel):
     reservation_id: int
     point_id: int
-    provider_id: int
+    provider_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime
     status: str
@@ -91,7 +91,7 @@ class ReservationListResponse(BaseModel):
 
 class BillingResponse(BaseModel):
     invoice_id: int
-    provider_id: int
+    provider_id: str
     price: float
     start_time: datetime
     end_time: datetime

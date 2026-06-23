@@ -11,7 +11,7 @@ from app.domain.value_objects import TimeWindow
 class GetProviderInvoiceInput:
     """Look up one invoice for a provider and exact billing period."""
 
-    provider_id: int
+    provider_id: str
     period: TimeWindow
 
 

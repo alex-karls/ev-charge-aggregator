@@ -18,7 +18,7 @@ def _input(
     end: datetime,
     *,
     point_id: int = 10,
-    provider_id: int = 2,
+    provider_id: str = "2",
     account_id: str = "usr_3",
 ) -> CreateReservationInput:
     return CreateReservationInput(
@@ -105,7 +105,7 @@ def test_reservation_response_serializes_times_in_local_timezone(monkeypatch) ->
     response = ReservationResponse(
         reservation_id=1,
         point_id=10,
-        provider_id=2,
+        provider_id="2",
         account_id="usr_3",
         reservation_start_time=start,
         reservation_end_time=end,

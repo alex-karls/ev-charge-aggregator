@@ -18,7 +18,7 @@ class InMemoryBillingRepository:
     def list_all(self) -> list[Billing]:
         return list(self._store.values())
 
-    def list_by_provider_id(self, provider_id: int) -> list[Billing]:
+    def list_by_provider_id(self, provider_id: str) -> list[Billing]:
         return [
             invoice
             for invoice in self._store.values()

@@ -25,7 +25,7 @@ class SqlAlchemyBillingRepository:
         rows = self._session.scalars(select(BillingModel)).all()
         return [_to_entity(row) for row in rows]
 
-    def list_by_provider_id(self, provider_id: int) -> list[Billing]:
+    def list_by_provider_id(self, provider_id: str) -> list[Billing]:
         rows = self._session.scalars(
             select(BillingModel).where(BillingModel.provider_id == provider_id)
         ).all()

@@ -14,7 +14,7 @@ class Reservation:
     """Reservation aggregate (v0.1 class diagram / Reservation Data)."""
 
     point_id: int
-    provider_id: int
+    provider_id: str
     account_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime
@@ -24,8 +24,6 @@ class Reservation:
     def __post_init__(self) -> None:
         if self.point_id <= 0:
             raise ValueError("point_id must be positive")
-        if self.provider_id <= 0:
-            raise ValueError("provider_id must be positive")
         if not self.account_id or not self.account_id.strip():
             raise ValueError("account_id must be a non-empty string")
 
@@ -42,7 +40,7 @@ class Reservation:
         cls,
         *,
         point_id: int,
-        provider_id: int,
+        provider_id: str,
         account_id: str,
         reservation_start_time: datetime,
         reservation_end_time: datetime,

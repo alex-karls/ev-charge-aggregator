@@ -15,7 +15,7 @@ class ReservationReadModel:
 
     reservation_id: int
     point_id: int
-    provider_id: int
+    provider_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime
     status: ReservationStatus
@@ -25,8 +25,6 @@ class ReservationReadModel:
             raise ValueError("reservation_id must be positive")
         if self.point_id <= 0:
             raise ValueError("point_id must be positive")
-        if self.provider_id <= 0:
-            raise ValueError("provider_id must be positive")
         if self.reservation_end_time <= self.reservation_start_time:
             raise ValueError("reservation_end_time must be after reservation_start_time")
 
@@ -36,7 +34,7 @@ class ReservationReadModel:
         *,
         reservation_id: int,
         point_id: int,
-        provider_id: int,
+        provider_id: str,
         reservation_start_time: datetime,
         reservation_end_time: datetime,
         status: ReservationStatus | str,

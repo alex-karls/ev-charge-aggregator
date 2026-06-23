@@ -11,7 +11,7 @@ class HealthResponse(BaseModel):
 
 class PointResponse(BaseModel):
     point_id: int | None = None
-    provider_id: int
+    provider_id: str
     lon: float | None = None
     lat: float | None = None
     status: str = ""
@@ -36,7 +36,7 @@ class PointListResponse(BaseModel):
 class ReservationRequestBody(BaseModel):
     reservation_id: int
     point_id: int
-    provider_id: int
+    provider_id: str
     account_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime
@@ -59,7 +59,7 @@ class EndpointCacheResponse(BaseModel):
 
 class RegisterEndpointResponse(BaseModel):
     endpoint_id: int
-    provider_id: int
+    provider_id: str
     endpoint_name: str
     api_base_url: str
 

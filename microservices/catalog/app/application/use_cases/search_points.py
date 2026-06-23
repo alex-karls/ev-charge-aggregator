@@ -12,7 +12,7 @@ class PointSearchParams:
     """Filters for catalog point search (maps to GET /points query params)."""
 
     status: PointStatus | str | None = None
-    provider_id: int | None = None
+    provider_id: str | None = None
     lat: float | None = None
     lon: float | None = None
     radius_km: float | None = None

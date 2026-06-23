@@ -16,7 +16,7 @@ class PointResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     point_id: int
-    provider_id: int
+    provider_id: str
     lon: float
     lat: float
     status: str

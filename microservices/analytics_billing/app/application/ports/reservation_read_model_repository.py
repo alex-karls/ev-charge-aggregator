@@ -14,5 +14,5 @@ class ReservationReadModelRepository(Protocol):
     def list_all(self) -> list[ReservationReadModel]:
         """Return every stored read-model row."""
 
-    def list_by_provider_id(self, provider_id: int) -> list[ReservationReadModel]:
+    def list_by_provider_id(self, provider_id: str) -> list[ReservationReadModel]:
         """Return all read-model rows for a provider (filter by period in use cases)."""

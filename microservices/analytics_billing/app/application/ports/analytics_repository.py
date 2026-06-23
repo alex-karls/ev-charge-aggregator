@@ -14,5 +14,5 @@ class AnalyticsRepository(Protocol):
     def list_all(self) -> list[Analytics]:
         """Return every stored click row."""
 
-    def list_by_provider_id(self, provider_id: int) -> list[Analytics]:
+    def list_by_provider_id(self, provider_id: str) -> list[Analytics]:
         """Return click rows for one provider."""

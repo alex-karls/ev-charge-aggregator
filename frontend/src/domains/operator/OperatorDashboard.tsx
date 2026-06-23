@@ -137,9 +137,9 @@ function DashboardPage() {
 }
 
 const PROVIDERS = [
-  { id: 1, name: 'bluePlug' },
-  { id: 2, name: 'redPlug' },
-  { id: 3, name: 'greenPlug' },
+  { id: '1', name: 'bluePlug' },
+  { id: '2', name: 'redPlug' },
+  { id: '3', name: 'greenPlug' },
 ]
 
 function AnalyticsPage() {
@@ -156,8 +156,8 @@ function AnalyticsPage() {
     if (!token) return
     setLoading(true)
     setError(null)
-    const params: { from: string; to: string; provider_id?: number } = { from, to }
-    if (providerFilter) params.provider_id = Number(providerFilter)
+    const params: { from: string; to: string; provider_id?: string } = { from, to }
+    if (providerFilter) params.provider_id = providerFilter
     gateway.getOperatorDashboard(params, token)
       .then((data) => {
         setCount(data.reservations.count)

@@ -16,7 +16,7 @@ class InMemoryReservationReadModelRepository:
     def list_all(self) -> list[ReservationReadModel]:
         return list(self._store.values())
 
-    def list_by_provider_id(self, provider_id: int) -> list[ReservationReadModel]:
+    def list_by_provider_id(self, provider_id: str) -> list[ReservationReadModel]:
         return [
             row
             for row in self._store.values()

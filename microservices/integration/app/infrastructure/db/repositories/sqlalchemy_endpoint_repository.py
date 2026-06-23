@@ -34,7 +34,7 @@ class SqlAlchemyEndpointRepository:
     def __init__(self, session: Session) -> None:
         self._session = session
 
-    def get_by_provider_id(self, provider_id: int) -> ProviderEndpoint | None:
+    def get_by_provider_id(self, provider_id: str) -> ProviderEndpoint | None:
         row = self._session.scalar(
             select(ApiInfoModel).where(ApiInfoModel.provider_id == provider_id)
         )

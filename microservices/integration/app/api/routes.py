@@ -53,7 +53,7 @@ def list_points(
 @router.get("/points/{point_id}", response_model=PointResponse, tags=["points"])
 def get_point(
     point_id: int,
-    provider_id: int = Query(..., description="Provider ID owning this point"),
+    provider_id: str = Query(..., description="Provider ID owning this point"),
     endpoint_repo: EndpointRepository = Depends(get_endpoint_repository),
 ) -> PointResponse:
     return points_controller.get_point(endpoint_repo, provider_id=provider_id, point_id=point_id)
@@ -71,7 +71,7 @@ def reservation_requested(
 def register_openapi(
     yaml_file: UploadFile = File(...),
     api_key: str = Form(...),
-    provider_id: int = Form(..., gt=0),
+    provider_id: str = Form(...),
     endpoint_name: str = Form(...),
     endpoint_repo: EndpointRepository = Depends(get_endpoint_repository),
 ) -> RegisterEndpointResponse:

@@ -18,7 +18,7 @@ class GetReservationsInput:
     """
 
     period: TimeWindow | None = None
-    provider_id: int | None = None
+    provider_id: str | None = None
     status: ReservationStatus | None = None
 
 

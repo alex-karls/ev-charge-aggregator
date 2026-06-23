@@ -22,7 +22,7 @@ def _create(
     result = use_case.execute(
         CreateReservationInput(
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             account_id="usr_3",
             reservation_start_time=start,
             reservation_end_time=end,
@@ -47,7 +47,7 @@ def test_apply_confirmed_updates_status(
 
     event = updated.to_added_event()
     assert event.status == "confirmed"
-    assert event.provider_id == 2
+    assert event.provider_id == "2"
 
 
 def test_apply_confirmed_raises_when_missing(repository) -> None:

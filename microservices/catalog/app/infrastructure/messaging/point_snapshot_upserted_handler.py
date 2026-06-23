@@ -18,7 +18,7 @@ def parse_point_snapshot_payload(payload: dict) -> PointSnapshotUpserted:
     try:
         return PointSnapshotUpserted(
             point_id=int(payload["point_id"]),
-            provider_id=int(payload["provider_id"]),
+            provider_id=str(payload["provider_id"]),
             lon=float(payload["lon"]),
             lat=float(payload["lat"]),
             status=payload.get("status"),

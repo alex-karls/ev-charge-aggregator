@@ -20,7 +20,7 @@ def get_or_create_invoice(
     reservation_repository: ReservationReadModelRepository,
     billing_repository: BillingRepository,
     *,
-    provider_id: int,
+    provider_id: str,
     period: TimeWindow,
 ) -> BillingResponse:
     existing = GetProviderInvoiceUseCase(billing_repository).execute(

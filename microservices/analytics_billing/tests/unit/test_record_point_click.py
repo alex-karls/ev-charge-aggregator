@@ -13,7 +13,7 @@ def test_record_point_click_persists_click(
     click = record_click_use_case.execute(
         RecordPointClickInput(
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             clicked_at=clicked_at,
         )
     )
@@ -21,6 +21,6 @@ def test_record_point_click_persists_click(
     assert isinstance(click, Analytics)
     assert click.analytics_id == 1
     assert click.point_id == 10
-    assert click.provider_id == 2
+    assert click.provider_id == "2"
     assert click.date == clicked_at
     assert len(analytics_repository.list_all()) == 1

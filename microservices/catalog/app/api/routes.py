@@ -16,7 +16,7 @@ def health() -> HealthResponse:
 @router.get("/points", response_model=PointListResponse, tags=["points"])
 def search_points(
     status: str | None = Query(default=None, description="Filter by point status"),
-    provider_id: int | None = Query(default=None),
+    provider_id: str | None = Query(default=None),
     lat: float | None = Query(default=None, ge=-90, le=90),
     lon: float | None = Query(default=None, ge=-180, le=180),
     radius_km: float | None = Query(default=None, gt=0),

@@ -15,7 +15,7 @@ class CreateReservationInput:
     """Input for creating a new reservation (e.g. from POST /reservations)."""
 
     point_id: int
-    provider_id: int
+    provider_id: str
     account_id: str
     reservation_start_time: datetime
     reservation_end_time: datetime

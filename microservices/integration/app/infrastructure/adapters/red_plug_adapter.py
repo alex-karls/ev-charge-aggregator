@@ -41,7 +41,7 @@ class RedPlugAdapter:
             raise ProviderError(endpoint.provider_id, 200, f"redPlug declined: status={data.get('status')}")
         return {"reservation_end_time": end_time}
 
-    def normalize_point(self, raw: dict, provider_id: int) -> dict:
+    def normalize_point(self, raw: dict, provider_id: str) -> dict:
         return {
             "point_id": raw.get("pointid"),
             "provider_id": provider_id,
@@ -58,7 +58,7 @@ class RedPlugAdapter:
         }
 
 
-def _get(url: str, api_key: str, provider_id: int) -> httpx.Response:
+def _get(url: str, api_key: str, provider_id: str) -> httpx.Response:
     try:
         resp = httpx.get(url, headers=_headers(api_key), timeout=_TIMEOUT)
         resp.raise_for_status()
@@ -69,7 +69,7 @@ def _get(url: str, api_key: str, provider_id: int) -> httpx.Response:
         raise ProviderError(provider_id, 0, str(exc)) from exc
 
 
-def _post(url: str, api_key: str, provider_id: int) -> httpx.Response:
+def _post(url: str, api_key: str, provider_id: str) -> httpx.Response:
     try:
         resp = httpx.post(url, headers=_headers(api_key), timeout=_TIMEOUT)
         resp.raise_for_status()

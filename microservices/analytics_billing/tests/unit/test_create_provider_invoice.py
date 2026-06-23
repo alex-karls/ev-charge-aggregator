@@ -29,14 +29,14 @@ def test_create_provider_invoice_uses_placeholder_pricing(
     record_click_use_case.execute(
         RecordPointClickInput(
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             clicked_at=datetime(2026, 6, 10, 9, 0, tzinfo=timezone.utc),
         )
     )
     record_click_use_case.execute(
         RecordPointClickInput(
             point_id=11,
-            provider_id=2,
+            provider_id="2",
             clicked_at=datetime(2026, 6, 10, 10, 0, tzinfo=timezone.utc),
         )
     )
@@ -45,7 +45,7 @@ def test_create_provider_invoice_uses_placeholder_pricing(
         ReservationAdded(
             reservation_id=1,
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             reservation_start_time=start,
             reservation_end_time=start.replace(hour=11),
             status="confirmed",
@@ -55,7 +55,7 @@ def test_create_provider_invoice_uses_placeholder_pricing(
         ReservationAdded(
             reservation_id=2,
             point_id=10,
-            provider_id=2,
+            provider_id="2",
             reservation_start_time=start.replace(day=13),
             reservation_end_time=start.replace(day=13, hour=11),
             status="failed",
@@ -63,7 +63,7 @@ def test_create_provider_invoice_uses_placeholder_pricing(
     )
 
     invoice = create_invoice_use_case.execute(
-        CreateProviderInvoiceInput(provider_id=2, period=_june_window())
+        CreateProviderInvoiceInput(provider_id="2", period=_june_window())
     )
 
     expected = (
@@ -71,7 +71,7 @@ def test_create_provider_invoice_uses_placeholder_pricing(
         + 1 * DEFAULT_CONFIRMED_RATE
         + 1 * DEFAULT_FAILED_RATE
     )
-    assert invoice.provider_id == 2
+    assert invoice.provider_id == "2"
     assert invoice.price == expected
     assert invoice.start_time == _june_window().from_
     assert invoice.end_time == _june_window().to

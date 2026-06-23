@@ -33,7 +33,7 @@ def list_points(
 
 def get_point(
     endpoint_repo: EndpointRepository,
-    provider_id: int,
+    provider_id: str,
     point_id: int,
 ) -> PointResponse:
     from app.domain.errors import EndpointNotFoundError

@@ -8,14 +8,12 @@ from datetime import datetime
 class Analytics:
     """Point click recorded for provider billing (UML Analytics table)."""
 
-    provider_id: int
+    provider_id: str
     point_id: int
     date: datetime
     analytics_id: int = 0
 
     def __post_init__(self) -> None:
-        if self.provider_id <= 0:
-            raise ValueError("provider_id must be positive")
         if self.point_id <= 0:
             raise ValueError("point_id must be positive")
 
@@ -23,7 +21,7 @@ class Analytics:
     def record_click(
         cls,
         *,
-        provider_id: int,
+        provider_id: str,
         point_id: int,
         clicked_at: datetime,
     ) -> Analytics:

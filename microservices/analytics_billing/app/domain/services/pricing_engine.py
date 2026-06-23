@@ -20,7 +20,7 @@ class PricingEngine:
     def create_billing(
         self,
         *,
-        provider_id: int,
+        provider_id: str,
         period: TimeWindow,
         totals: UsageTotals,
     ) -> Billing:

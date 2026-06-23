@@ -13,7 +13,7 @@ class UsageAggregator:
     def aggregate(
         self,
         *,
-        provider_id: int,
+        provider_id: str,
         period: TimeWindow,
         clicks: Iterable[Analytics],
         reservations: Iterable[ReservationReadModel],
