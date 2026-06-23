@@ -71,3 +71,28 @@ def test_apply_confirmed_raises_when_not_requested(
     apply = ApplyReservationConfirmedUseCase(repository)
     with pytest.raises(InvalidReservationStatusTransitionError):
         apply.execute(reservation_id)
+
+
+def test_apply_confirmed_marks_failed_when_account_already_has_active_confirmed(
+    create_reservation_use_case: CreateReservationUseCase,
+    apply_confirmed_use_case: ApplyReservationConfirmedUseCase,
+    repository,
+) -> None:
+    start = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
+    end = start + timedelta(hours=1)
+    first_id = _create(create_reservation_use_case, start, end)
+    apply_confirmed_use_case.execute(first_id)
+
+    from app.domain.entities import Reservation
+
+    second = Reservation.create(
+        point_id=20,
+        provider_id="2",
+        account_id="usr_3",
+        reservation_start_time=start + timedelta(hours=2),
+        reservation_end_time=end + timedelta(hours=2),
+    )
+    second = repository.save(second)
+
+    result = apply_confirmed_use_case.execute(second.reservation_id)
+    assert result.status == ReservationStatus.FAILED

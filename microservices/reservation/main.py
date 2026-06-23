@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 
 from app.api.routes import router
 from app.domain.errors import (
+    ActiveUserReservationError,
     ReservationNotFoundError, InvalidReservationStatusTransitionError, 
     InvalidTimeWindowError, ReservationOverlapError, InvalidReservationStatusError
     )
@@ -32,6 +33,12 @@ async def time_window_error_handler(_request: Request, exc: InvalidTimeWindowErr
 @app.exception_handler(ReservationOverlapError)
 async def reservation_overlap_error_handler(_request: Request, exc: ReservationOverlapError) -> JSONResponse:
     return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+@app.exception_handler(ActiveUserReservationError)
+async def active_user_reservation_error_handler(
+    _request: Request, exc: ActiveUserReservationError
+) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
 
 @app.exception_handler(InvalidReservationStatusError)
 async def invalid_reservation_status_error_handler(_request: Request, exc: InvalidReservationStatusError) -> JSONResponse:

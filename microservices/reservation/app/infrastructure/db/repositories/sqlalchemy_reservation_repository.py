@@ -54,6 +54,11 @@ class SqlAlchemyReservationRepository:
         rows = self._session.scalars(rows).all()
         return [_to_entity(row) for row in rows]
 
+    def list_by_account_id(self, account_id: str) -> list[Reservation]:
+        rows = select(ReservationModel).where(ReservationModel.account_id == account_id)
+        rows = self._session.scalars(rows).all()
+        return [_to_entity(row) for row in rows]
+
 def _to_entity(row: ReservationModel) -> Reservation:
     return Reservation(
         reservation_id=row.reservation_id,

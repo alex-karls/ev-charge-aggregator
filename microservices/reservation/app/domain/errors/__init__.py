@@ -1,4 +1,5 @@
 from .reservation_errors import (
+    ActiveUserReservationError,
     InvalidReservationStatusError,
     InvalidReservationStatusTransitionError,
     InvalidTimeWindowError,
@@ -8,6 +9,7 @@ from .reservation_errors import (
 )
 
 __all__ = [
+    "ActiveUserReservationError",
     "InvalidReservationStatusError",
     "InvalidReservationStatusTransitionError",
     "InvalidTimeWindowError",

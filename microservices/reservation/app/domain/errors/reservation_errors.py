@@ -35,6 +35,18 @@ class InvalidTimeWindowError(ReservationError):
         super().__init__(message)
 
 
+class ActiveUserReservationError(ReservationError):
+    """Raised when the account already has a confirmed reservation that has not ended."""
+
+    def __init__(self, account_id: str, conflicting_reservation_id: int) -> None:
+        self.account_id = account_id
+        self.conflicting_reservation_id = conflicting_reservation_id
+        super().__init__(
+            f"Account {account_id} already has active confirmed reservation "
+            f"{conflicting_reservation_id}"
+        )
+
+
 class ReservationOverlapError(ReservationError):
     """Raised when a new window overlaps an active reservation on the same point.
 

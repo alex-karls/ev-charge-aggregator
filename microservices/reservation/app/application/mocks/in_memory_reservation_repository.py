@@ -21,6 +21,9 @@ class InMemoryReservationRepository:
     def list_by_point_id(self, point_id: int) -> list[Reservation]:
         return [r for r in self._store.values() if r.point_id == point_id]
 
+    def list_by_account_id(self, account_id: str) -> list[Reservation]:
+        return [r for r in self._store.values() if r.account_id == account_id]
+
     def _next_id(self) -> int:
         if not self._store:
             return 1

@@ -1,9 +1,9 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { type FormEvent, type MutableRefObject, useCallback, useEffect, useRef, useState } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { APIProvider, Map as GoogleMap, AdvancedMarker, useMap } from '@vis.gl/react-google-maps'
 import type { MapCameraChangedEvent } from '@vis.gl/react-google-maps'
 import Navbar from '../../components/Navbar'
-import { gateway, type ChargingPoint, type Reservation } from '../../api/gateway'
+import { ApiError, gateway, type ChargingPoint, type Reservation } from '../../api/gateway'
 import { useAuth } from '../../auth/AuthContext'
 
 const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY ?? ''
@@ -124,6 +124,44 @@ function loadBookingIds(): number[] {
   } catch { return [] }
 }
 
+function isActiveConfirmedReservation(reservation: Reservation): boolean {
+  return reservation.status === 'confirmed' && new Date(reservation.reservation_end_time) > new Date()
+}
+
+function findActiveReservation(reservations: Reservation[]): Reservation | null {
+  return reservations.find(isActiveConfirmedReservation) ?? null
+}
+
+async function loadUserReservations(token: string): Promise<Reservation[]> {
+  const ids = loadBookingIds().slice(0, 20)
+  if (ids.length === 0) return []
+
+  const cache = loadReservationsCache()
+  const known: Reservation[] = []
+  const missing: number[] = []
+  for (const id of ids) {
+    const hit = cache.get(id)
+    if (hit) known.push(hit.reservation)
+    else missing.push(id)
+  }
+
+  const fetched = await Promise.allSettled(missing.map((id) => gateway.getReservation(id, token)))
+  const fromApi = fetched.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+  return [...known, ...fromApi]
+}
+
+function reservationErrorMessage(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 409) {
+      return 'You already have an active booking. Wait for it to end or check My Bookings.'
+    }
+    if (err.status === 400 && err.message.toLowerCase().includes('overlapping')) {
+      return 'This charging point is already booked for that time.'
+    }
+  }
+  return err instanceof Error ? err.message : 'Reservation failed.'
+}
+
 // ── location grouping ─────────────────────────────────────────────────────────
 
 interface LocationGroup {
@@ -239,7 +277,7 @@ function ReserveModal({ point, accountId, token, onClose, onSuccess }: ReserveMo
       )
       onSuccess(res)
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Reservation failed.')
+      setError(reservationErrorMessage(err))
     } finally { setLoading(false) }
   }
 
@@ -286,14 +324,14 @@ function ReserveModal({ point, accountId, token, onClose, onSuccess }: ReserveMo
             {startDate && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}>{formatEU(startDate.toISOString())}</div>}
           </div>
           <div className="form-group">
-            <label className="form-label">Duration (minutes, max 90)</label>
+            <label className="form-label">Duration (minutes, min 1, max 90)</label>
             <input
               type="number"
               className="form-input"
-              min={5}
+              min={1}
               max={90}
               value={durationMins}
-              onChange={(e) => setDurationMins(Math.min(90, Math.max(5, Number(e.target.value) || 5)))}
+              onChange={(e) => setDurationMins(Math.min(90, Math.max(1, Number(e.target.value) || 1)))}
             />
             {endDate && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 4 }}>Until {formatEU(endDate.toISOString())}</div>}
           </div>
@@ -322,13 +360,14 @@ interface SidebarProps {
   onSelect: (g: LocationGroup) => void
   onReserve: (p: ChargingPoint) => void
   userPos: { lat: number; lng: number } | null
-  cardRefs: React.MutableRefObject<Record<string, HTMLDivElement | null>>
+  cardRefs: MutableRefObject<Record<string, HTMLDivElement | null>>
+  activeReservation: Reservation | null
 }
 
 function Sidebar({
   loading, totalCount, slice, hasMore, onLoadMore,
   query, setQuery, statusFilter, setStatusFilter,
-  selectedKey, onSelect, onReserve, userPos, cardRefs,
+  selectedKey, onSelect, onReserve, userPos, cardRefs, activeReservation,
 }: SidebarProps) {
   return (
     <div className="map-sidebar">
@@ -363,6 +402,13 @@ function Sidebar({
         <div className="map-count">
           {loading ? 'Loading...' : `${totalCount} location${totalCount !== 1 ? 's' : ''}${userPos ? ' (nearest first)' : ''}`}
         </div>
+
+        {activeReservation && (
+          <div className="alert alert-warning" style={{ margin: '10px 12px 0', fontSize: 13 }}>
+            You have an active booking until {formatEU(activeReservation.reservation_end_time)}.
+            Only one reservation is allowed at a time.
+          </div>
+        )}
       </div>
 
       <div className="map-station-list">
@@ -432,7 +478,7 @@ function Sidebar({
                     const pStatus = bestStatus(providerPoints)
                     const pColor = STATUS_COLOR[pStatus] ?? STATUS_COLOR.unknown
                     const availablePoint = providerPoints.find((p) => p.status?.toLowerCase() === 'available')
-                    const canReserve = !!availablePoint
+                    const canReserve = !!availablePoint && !activeReservation
                     const pointToReserve = availablePoint ?? providerPoints[0]
                     return (
                       <div
@@ -455,7 +501,11 @@ function Sidebar({
                           disabled={!canReserve}
                           onClick={(e) => { e.stopPropagation(); onReserve(pointToReserve) }}
                         >
-                          {canReserve ? 'Reserve' : (pStatus === 'occupied' ? 'Occupied' : pStatus === 'offline' ? 'Offline' : 'Unavailable')}
+                          {activeReservation
+                            ? 'Active booking'
+                            : canReserve
+                              ? 'Reserve'
+                              : (pStatus === 'occupied' ? 'Occupied' : pStatus === 'offline' ? 'Offline' : 'Unavailable')}
                         </button>
                       </div>
                     )
@@ -494,6 +544,7 @@ export function PointsMapPage() {
   const [userPos, setUserPos] = useState<{ lat: number; lng: number } | null>(null)
   const [locating, setLocating] = useState(false)
   const [reserving, setReserving] = useState<ChargingPoint | null>(null)
+  const [activeReservation, setActiveReservation] = useState<Reservation | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [mapBounds, setMapBounds] = useState<Bounds | null>(null)
   const [sidebarLimit, setSidebarLimit] = useState(SIDEBAR_PAGE)
@@ -510,6 +561,16 @@ export function PointsMapPage() {
       setPoints(pts)
     }).catch(() => {}).finally(() => setLoading(false))
   }, [])
+
+  useEffect(() => {
+    if (!token) {
+      setActiveReservation(null)
+      return
+    }
+    loadUserReservations(token)
+      .then((reservations) => setActiveReservation(findActiveReservation(reservations)))
+      .catch(() => {})
+  }, [token])
 
   const groups = groupByLocation(points)
 
@@ -552,6 +613,11 @@ export function PointsMapPage() {
       setLoginRedirect(true)
       return
     }
+    if (activeReservation) {
+      setToast(`You already have an active booking until ${formatEU(activeReservation.reservation_end_time)}`)
+      setTimeout(() => setToast(null), 6000)
+      return
+    }
     setReserving(point)
   }
 
@@ -573,6 +639,7 @@ export function PointsMapPage() {
       return updated
     })
     saveBookingId(r.reservation_id)
+    if (r.status === 'confirmed') setActiveReservation(r)
     setReserving(null)
     const end = new Date(r.reservation_end_time)
     setToast(`Reservation confirmed · until ${end.toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}`)
@@ -604,6 +671,7 @@ export function PointsMapPage() {
       onReserve={handleReserve}
       userPos={userPos}
       cardRefs={cardRefs}
+      activeReservation={activeReservation}
     />
   )
 

@@ -5,11 +5,11 @@ import pytest
 from app.application.use_cases import CreateReservationInput, CreateReservationUseCase
 from app.api.schemas import ReservationResponse
 from app.domain.enums import ReservationStatus
-from app.domain.errors import ReservationOverlapError
+from app.domain.errors import ActiveUserReservationError, ReservationOverlapError
 
 
 def _times(hour: int = 10, hours: int = 1) -> tuple[datetime, datetime]:
-    start = datetime(2026, 6, 1, hour, 0, tzinfo=timezone.utc)
+    start = datetime(2026, 12, 1, hour, 0, tzinfo=timezone.utc)
     return start, start + timedelta(hours=hours)
 
 
@@ -100,7 +100,8 @@ def test_naive_reservation_times_are_interpreted_as_local_timezone(
 
 def test_reservation_response_serializes_times_in_local_timezone(monkeypatch) -> None:
     monkeypatch.setenv("TZ", "Europe/Athens")
-    start, end = _times()
+    start = datetime(2026, 6, 1, 10, 0, tzinfo=timezone.utc)
+    end = datetime(2026, 6, 1, 11, 0, tzinfo=timezone.utc)
 
     response = ReservationResponse(
         reservation_id=1,
@@ -116,3 +117,48 @@ def test_reservation_response_serializes_times_in_local_timezone(monkeypatch) ->
 
     assert body["reservation_start_time"] == "2026-06-01T13:00:00+03:00"
     assert body["reservation_end_time"] == "2026-06-01T14:00:00+03:00"
+
+
+def test_create_rejects_second_point_when_user_has_active_confirmed(
+    create_reservation_use_case: CreateReservationUseCase,
+    apply_confirmed_use_case,
+) -> None:
+    start, end = _times()
+    first = create_reservation_use_case.execute(_input(start, end, point_id=10))
+    apply_confirmed_use_case.execute(first.reservation_id)
+
+    with pytest.raises(ActiveUserReservationError) as exc_info:
+        create_reservation_use_case.execute(
+            _input(start, end, point_id=20, account_id="usr_3"),
+        )
+
+    assert exc_info.value.conflicting_reservation_id == 1
+
+
+def test_create_allows_new_reservation_after_confirmed_window_ended(
+    create_reservation_use_case: CreateReservationUseCase,
+    apply_confirmed_use_case,
+) -> None:
+    start = datetime(2026, 6, 1, 10, 0, tzinfo=timezone.utc)
+    end = start + timedelta(hours=1)
+    first = create_reservation_use_case.execute(_input(start, end, point_id=10))
+    apply_confirmed_use_case.execute(first.reservation_id)
+
+    second = create_reservation_use_case.execute(
+        _input(_times()[0], _times()[1], point_id=20, account_id="usr_3"),
+    )
+    assert second.reservation_id == 2
+
+
+def test_create_allows_different_users_with_overlapping_times(
+    create_reservation_use_case: CreateReservationUseCase,
+    apply_confirmed_use_case,
+) -> None:
+    start, end = _times()
+    first = create_reservation_use_case.execute(_input(start, end, point_id=10, account_id="usr_3"))
+    apply_confirmed_use_case.execute(first.reservation_id)
+
+    second = create_reservation_use_case.execute(
+        _input(start, end, point_id=20, account_id="usr_4"),
+    )
+    assert second.reservation_id == 2

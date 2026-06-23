@@ -3,10 +3,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 
+from app.application.reservation_guards import find_active_confirmed_for_account
 from app.application.ports import ReservationRepository
 from app.domain.entities import Reservation
 from app.domain.enums import ReservationStatus
-from app.domain.errors import ReservationOverlapError
+from app.domain.errors import ActiveUserReservationError, ReservationOverlapError
 from app.domain.value_objects import TimeWindow
 
 
@@ -22,7 +23,12 @@ class CreateReservationInput:
 
 
 class CreateReservationUseCase:
-    """Create a reservation in REQUESTED state after overlap checks."""
+    """Create a reservation in REQUESTED state after conflict checks.
+
+    Two independent rules apply:
+    - per account: at most one confirmed reservation that has not ended yet
+    - per point: no overlapping requested/confirmed windows (other users)
+    """
 
     _BLOCKING_STATUSES = frozenset(
         {ReservationStatus.REQUESTED, ReservationStatus.CONFIRMED}
@@ -36,6 +42,7 @@ class CreateReservationUseCase:
             data.reservation_start_time,
             data.reservation_end_time,
         )
+        self._ensure_no_active_user_reservation(data.account_id)
         self._ensure_no_overlap(data.point_id, window)
 
         reservation = Reservation.create(
@@ -46,6 +53,11 @@ class CreateReservationUseCase:
             reservation_end_time=window.end,
         )
         return self._repository.save(reservation)
+
+    def _ensure_no_active_user_reservation(self, account_id: str) -> None:
+        active = find_active_confirmed_for_account(self._repository, account_id)
+        if active is not None:
+            raise ActiveUserReservationError(account_id, active.reservation_id)
 
     def _ensure_no_overlap(self, point_id: int, window: TimeWindow) -> None:
         for existing in self._repository.list_by_point_id(point_id):

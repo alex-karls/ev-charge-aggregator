@@ -16,3 +16,6 @@ class ReservationRepository(Protocol):
 
     def list_by_point_id(self, point_id: int) -> list[Reservation]:
         """Return all reservations for a charging point (any status)."""
+
+    def list_by_account_id(self, account_id: str) -> list[Reservation]:
+        """Return all reservations for a user account (any status)."""
