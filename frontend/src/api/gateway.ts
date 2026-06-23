@@ -242,10 +242,6 @@ export const gateway = {
     return request<Reservation>(`/reservations/${id}`, {}, token)
   },
 
-  cancelReservation(id: number, token: string): Promise<Reservation> {
-    return request<Reservation>(`/reservations/${id}`, { method: 'DELETE' }, token)
-  },
-
   recordClick(point_id: number, provider_id: number): Promise<void> {
     return request<void>('/usage/point-clicked', {
       method: 'POST',

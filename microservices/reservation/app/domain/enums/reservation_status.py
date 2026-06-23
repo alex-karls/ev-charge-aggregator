@@ -9,7 +9,6 @@ class ReservationStatus(StrEnum):
     REQUESTED = "requested"
     CONFIRMED = "confirmed"
     FAILED = "failed"
-    CANCELLED = "cancelled"
 
     @classmethod
     def return_status(cls, value: str | None) -> "ReservationStatus":

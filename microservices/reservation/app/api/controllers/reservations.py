@@ -9,20 +9,10 @@ from app.application.ports import (
 from app.application.use_cases import (
     ApplyReservationConfirmedUseCase,
     ApplyReservationFailedUseCase,
-    CancelReservationUseCase,
     CreateReservationInput,
     CreateReservationUseCase,
     GetReservationByIdUseCase,
 )
-
-
-def cancel_reservation(
-    repository: ReservationRepository,
-    reservation_id: int,
-) -> ReservationResponse:
-    use_case = CancelReservationUseCase(repository)
-    reservation = use_case.execute(reservation_id)
-    return ReservationResponse.from_entity(reservation)
 
 
 def get_reservation_by_id(
@@ -32,6 +22,14 @@ def get_reservation_by_id(
     use_case = GetReservationByIdUseCase(repository)
     reservation = use_case.execute(reservation_id)
     return ReservationResponse.from_entity(reservation)
+
+
+def list_reservations_by_account(
+    repository: ReservationRepository,
+    account_id: str,
+) -> list[ReservationResponse]:
+    reservations = repository.list_by_account_id(account_id)
+    return [ReservationResponse.from_entity(r) for r in reservations]
 
 
 def create_reservation(

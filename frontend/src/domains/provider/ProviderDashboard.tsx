@@ -124,7 +124,7 @@ function DashboardPage() {
 
 function statusColor(s: string) {
   if (s === 'confirmed') return 'var(--success)'
-  if (s === 'failed' || s === 'cancelled') return 'var(--danger)'
+  if (s === 'failed') return 'var(--danger)'
   return 'var(--text-3)'
 }
 

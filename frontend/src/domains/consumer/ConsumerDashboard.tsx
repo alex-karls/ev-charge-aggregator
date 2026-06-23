@@ -10,7 +10,7 @@ const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY ?? ''
 const ATHENS = { lat: 37.9838, lng: 23.7275 }
 const SIDEBAR_PAGE = 50
 const BOOKINGS_KEY = 'ev_reservation_ids'
-const BOOKINGS_CACHE_KEY = 'ev_reservations_cache' // full reservation objects
+const BOOKINGS_CACHE_KEY = 'ev_reservations_cache'
 const POINTS_CACHE_KEY = 'ev_points_cache'
 const POINTS_CACHE_TTL_MS = 90_000 // 90 seconds
 
@@ -103,20 +103,8 @@ function saveReservationToCache(reservation: Reservation, kwhprice: number | nul
   try {
     const cache = loadReservationsCache()
     cache.set(reservation.reservation_id, { reservation, kwhprice })
-    // Keep last 50
     const arr = [...cache.values()].slice(-50)
     localStorage.setItem(BOOKINGS_CACHE_KEY, JSON.stringify(arr))
-  } catch { /* quota */ }
-}
-
-function updateReservationInCache(updated: Reservation) {
-  try {
-    const cache = loadReservationsCache()
-    const existing = cache.get(updated.reservation_id)
-    if (existing) {
-      cache.set(updated.reservation_id, { ...existing, reservation: updated })
-      localStorage.setItem(BOOKINGS_CACHE_KEY, JSON.stringify([...cache.values()]))
-    }
   } catch { /* quota */ }
 }
 
@@ -517,10 +505,6 @@ function PointsMapPage() {
     )
     // Use cached points to avoid re-fetching on every map visit (90s TTL)
     getPointsCached().then((pts) => {
-      try {
-        const freed: number[] = JSON.parse(sessionStorage.getItem('ev_freed_points') ?? '[]')
-        if (freed.length) pts = pts.map((p) => freed.includes(p.point_id) ? { ...p, status: 'available' } : p)
-      } catch { /* ignore */ }
       setPoints(pts)
     }).catch(() => {}).finally(() => setLoading(false))
   }, [])
@@ -573,9 +557,7 @@ function PointsMapPage() {
     // Per UC02: once reservation is confirmed, station becomes occupied
     setPoints((prev) => {
       const updated = prev.map((p) => p.point_id === r.point_id ? { ...p, status: 'occupied' } : p)
-      // Keep the points cache in sync so revisiting the map page is still fast
       setCachedPoints(updated)
-      // Cache the reservation with its price so the bookings page loads instantly
       const price = prev.find((p) => p.point_id === r.point_id)?.kwhprice ?? null
       saveReservationToCache(r, price)
       return updated
@@ -795,8 +777,6 @@ function ReservationsPage() {
   const [reservations, setReservations] = useState<Reservation[]>([])
   const [priceMap, setPriceMap] = useState<Map<number, number | null>>(new Map())
   const [loading, setLoading] = useState(true)
-  const [cancelling, setCancelling] = useState<number | null>(null)
-  const [cancelError, setCancelError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!token) { setLoading(false); return }
@@ -806,7 +786,6 @@ function ReservationsPage() {
     const recentIds = ids.slice(0, 20)
     const cache = loadReservationsCache()
 
-    // Serve cached entries immediately — no spinner for known reservations
     const cachedEntries = recentIds.flatMap((id) => {
       const hit = cache.get(id)
       return hit ? [hit] : []
@@ -818,7 +797,6 @@ function ReservationsPage() {
       setLoading(false)
     }
 
-    // Fetch only IDs not in cache
     const unknownIds = recentIds.filter((id) => !cache.has(id))
     if (unknownIds.length === 0) return
 
@@ -834,10 +812,8 @@ function ReservationsPage() {
         ? new Map<number, number | null>(pointsResult.value.map((p) => [p.point_id, p.kwhprice]))
         : new Map<number, number | null>()
 
-      // Persist newly fetched to cache
       fetched.forEach((r) => saveReservationToCache(r, priceTable.get(r.point_id) ?? null))
 
-      // Merge with already-rendered cached entries
       const allById = new Map<number, { reservation: Reservation; kwhprice: number | null }>()
       cachedEntries.forEach(({ reservation, kwhprice }) => allById.set(reservation.reservation_id, { reservation, kwhprice }))
       fetched.forEach((r) => allById.set(r.reservation_id, { reservation: r, kwhprice: priceTable.get(r.point_id) ?? null }))
@@ -849,32 +825,11 @@ function ReservationsPage() {
     }).finally(() => setLoading(false))
   }, [token])
 
-  async function handleCancel(id: number) {
-    if (!token) return
-    setCancelling(id)
-    setCancelError(null)
-    try {
-      const updated = await gateway.cancelReservation(id, token)
-      setReservations((prev) => prev.map((r) => r.reservation_id === id ? updated : r))
-      updateReservationInCache(updated) // keep cache consistent
-      try {
-        const freed: number[] = JSON.parse(sessionStorage.getItem('ev_freed_points') ?? '[]')
-        sessionStorage.setItem('ev_freed_points', JSON.stringify([...new Set([...freed, updated.point_id])]))
-      } catch { /* ignore storage errors */ }
-    } catch (err) {
-      setCancelError(err instanceof Error ? err.message : 'Cancellation failed.')
-    } finally {
-      setCancelling(null)
-    }
-  }
-
   const statusColor = (s: string) => {
     if (s === 'confirmed') return 'var(--success)'
-    if (s === 'failed' || s === 'cancelled') return 'var(--danger)'
+    if (s === 'failed') return 'var(--danger)'
     return 'var(--text-3)'
   }
-
-  const canCancel = (s: string) => s === 'confirmed' || s === 'requested'
 
   return (
     <div>
@@ -882,8 +837,6 @@ function ReservationsPage() {
         <h1 className="page-title">My Bookings</h1>
         <p className="page-subtitle">Your active and past charging session reservations.</p>
       </div>
-
-      {cancelError && <div className="alert alert-danger" style={{ marginBottom: 16 }}>{cancelError}</div>}
 
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
@@ -907,7 +860,6 @@ function ReservationsPage() {
                 <th>End</th>
                 <th>Rate</th>
                 <th>Status</th>
-                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -923,20 +875,6 @@ function ReservationsPage() {
                       {price != null ? `€${price.toFixed(2)}/kWh` : <span style={{ color: 'var(--text-3)' }}>n/a</span>}
                     </td>
                     <td><span style={{ color: statusColor(r.status), fontWeight: 500, textTransform: 'capitalize' }}>{r.status}</span></td>
-                    <td style={{ textAlign: 'right' }}>
-                      {canCancel(r.status) && (
-                        <button
-                          className="btn btn-secondary btn-sm"
-                          style={{ fontSize: 12, padding: '3px 10px', color: 'var(--danger)', borderColor: 'var(--danger)' }}
-                          disabled={cancelling === r.reservation_id}
-                          onClick={() => handleCancel(r.reservation_id)}
-                        >
-                          {cancelling === r.reservation_id
-                            ? <span className="spinner" style={{ width: 12, height: 12, borderWidth: 1.5 }} />
-                            : 'Cancel'}
-                        </button>
-                      )}
-                    </td>
                   </tr>
                 )
               })}

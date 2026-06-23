@@ -43,15 +43,3 @@ def get_reservation_by_id(
     repository: ReservationRepository = Depends(get_reservation_repository),
 ) -> ReservationResponse:
     return reservations_controller.get_reservation_by_id(repository, reservation_id)
-
-
-@router.delete(
-    "/reservations/{reservation_id}",
-    response_model=ReservationResponse,
-    tags=["reservations"],
-)
-def cancel_reservation(
-    reservation_id: int,
-    repository: ReservationRepository = Depends(get_reservation_repository),
-) -> ReservationResponse:
-    return reservations_controller.cancel_reservation(repository, reservation_id)

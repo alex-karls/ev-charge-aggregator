@@ -66,14 +66,6 @@ class Reservation:
         """Mark failed when provider/integration rejects the request."""
         self._transition_to(ReservationStatus.FAILED, action="fail")
 
-    def cancel(self) -> None:
-        """Cancel a reservation (allowed from requested or confirmed)."""
-        if self.status not in (ReservationStatus.REQUESTED, ReservationStatus.CONFIRMED):
-            raise InvalidReservationStatusTransitionError(
-                self.reservation_id, self.status.value, "cancel"
-            )
-        self.status = ReservationStatus.CANCELLED
-
     def to_added_event(self) -> ReservationAdded:
         if self.reservation_id <= 0:
             raise ValueError("reservation_id must be assigned before publishing added event")

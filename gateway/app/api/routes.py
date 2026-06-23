@@ -229,20 +229,6 @@ async def reservation_by_id(
     )
 
 
-@router.delete("/reservations/{reservation_id}", tags=["reservations"])
-async def cancel_reservation(
-    request: Request,
-    reservation_id: int = Path(gt=0),
-    _user: AuthenticatedUser = Depends(require_user),
-):
-    return await _proxy(
-        request,
-        "reservation",
-        "DELETE",
-        f"/reservations/{reservation_id}",
-    )
-
-
 @router.post(
     "/integrations/openapi",
     tags=["integrations"],
