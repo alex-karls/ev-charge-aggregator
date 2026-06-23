@@ -284,10 +284,6 @@ async def upload_integration_openapi(
 @router.delete(
     "/integrations/{integration_id}",
     tags=["integrations"],
-    description=(
-        "Provisional contract. TODO: ownership rules are enforced by the "
-        "Integration service once implemented."
-    ),
 )
 async def delete_integration(
     request: Request,
@@ -311,12 +307,10 @@ async def provider_analytics(
     request: Request,
     from_: datetime = Query(alias="from"),
     to: datetime = Query(),
-    provider_id: int | None = Query(default=None, gt=0),
+    provider_id: int = Query(..., gt=0),
     _user: AuthenticatedUser = Depends(require_roles("provider")),
 ):
-    params: dict[str, Any] = {"from": from_.isoformat(), "to": to.isoformat()}
-    if provider_id is not None:
-        params["provider_id"] = provider_id
+    params: dict[str, Any] = {"from": from_.isoformat(), "to": to.isoformat(), "provider_id": provider_id}
     return await _proxy(
         request,
         "analytics_billing",
@@ -329,7 +323,6 @@ async def provider_analytics(
 @router.get(
     "/provider/dashboard",
     tags=["analytics"],
-    description="Provisional provider dashboard contract; fields may evolve.",
 )
 async def provider_dashboard(
     request: Request,
@@ -338,18 +331,6 @@ async def provider_dashboard(
     return await _proxy(
         request, "analytics_billing", "GET", "/provider/dashboard"
     )
-
-
-@router.get(
-    "/provider/invoices",
-    tags=["analytics"],
-    description="Provisional invoice contract. TODO: invoice schema may change.",
-)
-async def provider_invoices(
-    request: Request,
-    _user: AuthenticatedUser = Depends(require_roles("provider")),
-):
-    return await _proxy(request, "analytics_billing", "GET", "/provider/invoices")
 
 
 @router.get(
@@ -372,7 +353,7 @@ async def operator_dashboard(
     if provider_id is not None:
         params["provider_id"] = provider_id
     return await _proxy(
-        request, "analytics_billing", "GET", "/operator/dashboard", params=params
+        request, "analytics_billing", "GET", "/provider/analytics", params=params
     )
 
 

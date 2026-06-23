@@ -276,9 +276,6 @@ export const gateway = {
     )
   },
 
-  getProviderInvoices(token?: string): Promise<{ items: AnalyticsBilling[]; count: number }> {
-    return request<{ items: AnalyticsBilling[]; count: number }>('/provider/invoices', {}, token)
-  },
 
   generateInvoice(params: { provider_id: number; from: string; to: string }, token: string): Promise<AnalyticsBilling> {
     const qs = '?' + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()

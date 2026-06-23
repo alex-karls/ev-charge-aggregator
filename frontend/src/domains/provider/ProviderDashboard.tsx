@@ -242,38 +242,20 @@ function InvoicesPage() {
   const storedId = localStorage.getItem('ev_provider_id')
   const providerId = pid ?? (storedId ? Number(storedId) : undefined)
 
-  const [invoices, setInvoices] = useState<AnalyticsBilling[]>([])
-  const [loading, setLoading] = useState(true)
+  const [result, setResult] = useState<AnalyticsBilling | null>(null)
   const [generating, setGenerating] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [genError, setGenError] = useState<string | null>(null)
   const [{ from, to }, setRange] = useState(monthRange)
-
-  function loadInvoices() {
-    if (!token) return
-    setLoading(true)
-    gateway.getProviderInvoices(token)
-      .then((data) => {
-        const filtered = providerId
-          ? data.items.filter((inv) => inv.provider_id === providerId)
-          : data.items
-        setInvoices(filtered)
-      })
-      .catch((err: unknown) => setError(err instanceof Error ? err.message : 'Failed to load invoices.'))
-      .finally(() => setLoading(false))
-  }
-
-  useEffect(() => { loadInvoices() }, [token])
 
   async function handleGenerate() {
     if (!token || !providerId) return
     setGenerating(true)
-    setGenError(null)
+    setError(null)
     try {
-      await gateway.generateInvoice({ provider_id: providerId, from, to }, token)
-      loadInvoices()
+      const inv = await gateway.generateInvoice({ provider_id: providerId, from, to }, token)
+      setResult(inv)
     } catch (err: unknown) {
-      setGenError(err instanceof Error ? err.message : 'Failed to generate invoice.')
+      setError(err instanceof Error ? err.message : 'Failed to generate invoice.')
     } finally {
       setGenerating(false)
     }
@@ -283,13 +265,13 @@ function InvoicesPage() {
     <div>
       <div className="page-header">
         <h1 className="page-title">Invoices</h1>
-        <p className="page-subtitle">saasPlug usage billing history for your stations.</p>
+        <p className="page-subtitle">Calculate your saasPlug usage fees for a billing period.</p>
       </div>
 
       <div className="card" style={{ marginBottom: 24 }}>
         <div className="card-title">Generate invoice</div>
-        <div className="card-desc">Select a billing period and generate an invoice for your saasPlug usage fees.</div>
-        {genError && <div className="alert alert-danger" style={{ margin: '12px 0' }}>{genError}</div>}
+        <div className="card-desc">Select a billing period to calculate the fees owed to saasPlug.</div>
+        {error && <div className="alert alert-danger" style={{ margin: '12px 0' }}>{error}</div>}
         <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap', marginTop: 16 }}>
           <div className="form-group" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 0 }}>
             <label className="form-label" style={{ whiteSpace: 'nowrap', marginBottom: 0 }}>From</label>
@@ -300,52 +282,28 @@ function InvoicesPage() {
             <DateInput className="form-input" style={{ width: 140 }} value={to.slice(0, 10)} onChange={(iso) => setRange((r) => ({ ...r, to: iso }))} />
           </div>
           <button className="btn btn-primary" onClick={handleGenerate} disabled={generating || !providerId}>
-            {generating ? <span className="spinner" style={{ width: 14, height: 14, borderTopColor: '#fff' }} /> : 'Generate invoice'}
+            {generating ? <span className="spinner" style={{ width: 14, height: 14, borderTopColor: '#fff' }} /> : 'Generate'}
           </button>
         </div>
         {!providerId && <div style={{ fontSize: 12, color: 'var(--text-3)', marginTop: 8 }}>Connect your station API under Integrations first.</div>}
       </div>
 
-      {error && <div className="alert alert-danger" style={{ marginBottom: 16 }}>{error}</div>}
-
-      {loading ? (
-        <div style={{ display: 'flex', justifyContent: 'center', padding: 48 }}>
-          <span className="spinner" style={{ width: 24, height: 24, borderTopColor: 'var(--accent)' }} />
-        </div>
-      ) : invoices.length === 0 ? (
+      {result && (
         <div className="card">
-          <div className="empty-state">
-            <div className="empty-state-title">No invoices yet</div>
-            <div className="empty-state-desc">Generate an invoice above to see it here.</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+            <div>
+              <div className="card-title">Invoice #{result.invoice_id}</div>
+              <div style={{ fontSize: 13, color: 'var(--text-2)', marginTop: 4 }}>
+                {new Date(result.start_time).toLocaleDateString('en-GB')} to {new Date(result.end_time).toLocaleDateString('en-GB')}
+              </div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: 12, color: 'var(--text-3)', marginBottom: 4 }}>Amount owed to saasPlug</div>
+              <div style={{ fontSize: 32, fontWeight: 700, color: 'var(--accent)', letterSpacing: '-1px' }}>
+                €{result.price.toFixed(2)}
+              </div>
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
-          <div style={{ padding: '16px 20px', borderBottom: '1px solid var(--border)' }}>
-            <div className="card-title">Invoice history</div>
-          </div>
-          <table className="points-table">
-            <thead>
-              <tr>
-                <th>Invoice ID</th>
-                <th>Period</th>
-                <th style={{ textAlign: 'right' }}>Amount owed to saasPlug</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((inv) => (
-                <tr key={inv.invoice_id}>
-                  <td style={{ fontFamily: 'monospace', color: 'var(--text-3)' }}>#{inv.invoice_id}</td>
-                  <td>
-                    {new Date(inv.start_time).toLocaleDateString('en-GB')} to {new Date(inv.end_time).toLocaleDateString('en-GB')}
-                  </td>
-                  <td style={{ textAlign: 'right', fontWeight: 700, fontSize: 16, color: 'var(--accent)' }}>
-                    €{inv.price.toFixed(2)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       )}
     </div>
