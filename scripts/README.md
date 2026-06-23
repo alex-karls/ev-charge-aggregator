@@ -9,3 +9,7 @@ Developer automation helpers for local setup, checks, and repeatable maintenance
 
 ## 📄 Key Files/Subfolders
 - `README.md`: Guide to the script set and conventions.
+
+TO RUN: 
+docker compose up -d
+.\scripts\setup-env.ps1 -SeedAdmin
