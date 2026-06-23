@@ -20,10 +20,11 @@ const NAV = [
   { to: '/consumer/reservations', label: 'My Bookings' },
 ]
 
-const STATUS_RANK: Record<string, number> = { available: 0, occupied: 1, offline: 2, unknown: 3 }
+const STATUS_RANK: Record<string, number> = { available: 0, occupied: 1, reserved: 1, offline: 2, unknown: 3 }
 const STATUS_COLOR: Record<string, string> = {
   available: '#16a34a',
   occupied: '#d97706',
+  reserved: '#d97706',
   offline: '#6b7280',
   unknown: '#6b7280',
 }
@@ -481,8 +482,9 @@ function Sidebar({
 
 // ── stations page ─────────────────────────────────────────────────────────────
 
-function PointsMapPage() {
-  const { token, claims } = useAuth()
+export function PointsMapPage() {
+  const { token, claims, isAuthenticated } = useAuth()
+  const [loginRedirect, setLoginRedirect] = useState(false)
   const [points, setPoints] = useState<ChargingPoint[]>([])
   const [loading, setLoading] = useState(true)
   const [query, setQuery] = useState('')
@@ -545,6 +547,14 @@ function PointsMapPage() {
     })
   }, [])
 
+  function handleReserve(point: ChargingPoint) {
+    if (!isAuthenticated) {
+      setLoginRedirect(true)
+      return
+    }
+    setReserving(point)
+  }
+
   function handleLocateMe() {
     setLocating(true)
     navigator.geolocation?.getCurrentPosition(
@@ -591,11 +601,15 @@ function PointsMapPage() {
       setStatusFilter={(s) => { setStatusFilter(s); setSidebarLimit(SIDEBAR_PAGE) }}
       selectedKey={selectedKey}
       onSelect={handleSelect}
-      onReserve={setReserving}
+      onReserve={handleReserve}
       userPos={userPos}
       cardRefs={cardRefs}
     />
   )
+
+  if (loginRedirect) {
+    return <Navigate to="/login" state={{ from: '/consumer/points' }} replace />
+  }
 
   if (!MAPS_KEY) {
     return <div className="map-page"><div className="map-view" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f5f9' }}><p style={{ color: '#475569' }}>Google Maps API key not configured.</p></div>{sidebar}</div>

@@ -86,7 +86,7 @@ def provider_analytics(
     analytics_repository: AnalyticsRepository = Depends(get_analytics_repository),
 ) -> dict:
     return {
-        "reservations": reservations_controller.list_reservations(reservation_repository, period=period, provider_id=provider_id).model_dump(),
+        "reservations": reservations_controller.list_reservations(reservation_repository, period=period, provider_id=provider_id, status=None).model_dump(),
         "clicks": clicks_controller.list_clicks(analytics_repository, period=period, provider_id=provider_id).model_dump(),
     }
 

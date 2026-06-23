@@ -35,12 +35,8 @@ export default function Navbar({ items }: Props) {
   }, [])
 
   const handleSignOut = () => {
-    // Navigate first, then clear state — avoids blank page flash
-    // that occurs when ProtectedRoute re-renders with isAuthenticated=false
-    // before the navigation settles (especially with Google auth).
+    signOut()
     navigate('/login', { replace: true })
-    // Defer state clear by one tick so the route transition initiates first
-    setTimeout(() => signOut(), 0)
   }
 
   const displayName = full_name ?? email ?? (ROLE_LABEL[role ?? ''] ?? 'Account')

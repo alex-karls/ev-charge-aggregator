@@ -29,7 +29,8 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const successMessage = (location.state as { message?: string } | null)?.message
+  const successMessage = (location.state as { message?: string; from?: string } | null)?.message
+  const from = (location.state as { from?: string } | null)?.from
 
   const googleContainerRef = useRef<HTMLDivElement>(null)
 
@@ -64,7 +65,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const userRole = await signIn(email, password)
-      navigate(`/${userRole}`, { replace: true })
+      navigate(userRole === 'consumer' && from ? from : `/${userRole}`, { replace: true })
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Sign in failed.')
     } finally {
