@@ -786,10 +786,18 @@ function OverviewPage() {
 
 // ── bookings ──────────────────────────────────────────────────────────────────
 
+function buildNameMap(pts: ChargingPoint[]): Map<number, string> {
+  return new Map(pts.map((p) => [p.point_id, p.location_name || `Station #${p.point_id}`]))
+}
+
 function ReservationsPage() {
   const { token } = useAuth()
   const [reservations, setReservations] = useState<Reservation[]>([])
   const [priceMap, setPriceMap] = useState<Map<number, number | null>>(new Map())
+  const [nameMap, setNameMap] = useState<Map<number, string>>(() => {
+    const pts = getCachedPoints()
+    return pts ? buildNameMap(pts) : new Map()
+  })
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -812,14 +820,21 @@ function ReservationsPage() {
     }
 
     const unknownIds = recentIds.filter((id) => !cache.has(id))
-    if (unknownIds.length === 0) return
 
     Promise.allSettled([
-      Promise.allSettled(unknownIds.map((id) => gateway.getReservation(id, token))),
+      unknownIds.length > 0
+        ? Promise.allSettled(unknownIds.map((id) => gateway.getReservation(id, token)))
+        : Promise.resolve([] as PromiseFulfilledResult<never>[]),
       getPointsCached(),
     ]).then(([resResults, pointsResult]) => {
+      if (pointsResult.status === 'fulfilled') {
+        setNameMap(buildNameMap(pointsResult.value))
+      }
+
+      if (unknownIds.length === 0) return
+
       const fetched: Reservation[] = resResults.status === 'fulfilled'
-        ? resResults.value.flatMap((r) => r.status === 'fulfilled' ? [r.value] : [])
+        ? (resResults.value as PromiseSettledResult<Reservation>[]).flatMap((r) => r.status === 'fulfilled' ? [r.value] : [])
         : []
 
       const priceTable = pointsResult.status === 'fulfilled'
@@ -882,7 +897,7 @@ function ReservationsPage() {
                 return (
                   <tr key={r.reservation_id}>
                     <td style={{ fontFamily: 'monospace', color: 'var(--text-3)' }}>#{r.reservation_id}</td>
-                    <td>Station #{r.point_id}</td>
+                    <td>{nameMap.get(r.point_id) ?? `Station #${r.point_id}`}</td>
                     <td>{formatEU(r.reservation_start_time)}</td>
                     <td>{formatEU(r.reservation_end_time)}</td>
                     <td style={{ color: 'var(--accent)', fontWeight: 600 }}>
