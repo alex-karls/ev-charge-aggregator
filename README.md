@@ -1,24 +1,147 @@
 # NTUA ECE SAAS 2026 PROJECT
 
-## TEAM 22
+## Team 22 
 
-Monorepo entry point that ties together the frontend, gateway, backend services, shared contracts, docs, tests, scripts, and infrastructure.
+This platform is an EV charging SaaS aggregator. It connects multiple charging providers through their external APIs, normalizes charger data into one catalog, and offers a single application where consumers can search and reserve chargers while providers and operators monitor usage, reservations, and billing.
 
-## Local startup
+## Project Folders
 
-Copy `env.example` to `.env`, then start the implemented services and gateway:
+- Frontend SPA: [frontend](frontend)
+- API Gateway: [gateway](gateway)
+- Accounts service: [microservices/accounts](microservices/accounts)
+- Catalog service: [microservices/catalog](microservices/catalog)
+- Reservation service: [microservices/reservation](microservices/reservation)
+- Integration service: [microservices/integration](microservices/integration)
+- Analytics/Billing service: [microservices/analytics_billing](microservices/analytics_billing)
+- Shared contracts: [shared/contracts](shared/contracts)
+- Infrastructure: [infra](infra)
+- Scripts: [scripts](scripts)
+- Architecture files: [architecture](architecture)
+
+## Features
+
+- Aggregate charging stations from multiple provider APIs into one normalized catalog
+- Manage consumer, provider, and operator access
+- Search charging stations on a map with filters
+- Reserve available charging points through a provider-confirmed booking flow
+- Let providers connect charging network APIs and monitor usage
+- Provide operator-level visibility into platform health and usage
+
+## Dev Stack
+
+- Frontend: React + Vite + TypeScript, served by Nginx
+- API Gateway: FastAPI rev proxy
+- Backend services: FastAPI, Python, SQLAlchemy, Alembic
+- Databases: PostgreSQL
+- Messaging: RabbitMQ
+- Packaging/deployment: Docker Compose
+- Tests: pytest for Python services/gateway
+
+## Architecture
+
+- Browser loads the SPA from the frontend Nginx container.
+- Frontend API calls use same-origin paths and are proxied to the API Gateway.
+- The API Gateway validates JWTs, enforces roles, normalizes selected requests, and proxies to internal services.
+- Each microservice owns its own schema and migrations.
+- Services communicate through HTTP for request/response flows and RabbitMQ for projection/event flows.
+
+Main services:
+
+- Accounts: users, roles, password hashing, Google auth, JWT issuance.
+- Catalog: searchable charging point read model and latest charger status.
+- Reservation: reservation lifecycle, overlap checks, provider confirmation, final reservation events.
+- Integration: provider endpoint registration, external provider adapters, scheduled polling, point snapshot events.
+- Analytics/Billing: point click tracking, provider/operator analytics, invoice calculation.
+- Gateway: public routing, JWT validation, RBAC, upload validation, reverse proxy.
+- Frontend: consumer, provider, and operator user interfaces.
+
+Core event flow:
+
+- Integration polls external providers and publishes `points.snapshot.upserted`.
+- Catalog consumes point snapshots and upserts `catalog_points`.
+- Reservation creates a reservation, calls Integration synchronously for provider confirmation, then publishes `reservation.added`.
+- Catalog and Analytics/Billing consume `reservation.added` to update their read models.
+
+## Security
+
+- JWT access tokens, issued by Accounts and verified by Gateway.
+- Roles are carried in JWT claims and enforced on protected gateway routes.
+- Passwords are stored as bcrypt hashes.
+- Pydantic schemas validate request and response payloads.
+- Provider OpenAPI uploads are validated at the Gateway before being forwarded.
+- Internal service ports are exposed in Compose only for local development and demo debugging.
+- HTTPS termination at Nginx using certificates issued by a local CA (not yet implemented!)
+
+## Quick Setup
+
+### 1. Configure environment
+
+```bash
+cp env.example .env
+```
+
+Edit `.env` if needed. The default ports are set for team 22:
+
+
+### 2. Start the platform
 
 ```bash
 docker compose up -d --build
 ```
 
-The implemented service containers run `alembic upgrade head` on startup, so schema migrations are applied automatically when needed.
-Compose also runs a one-shot `postgres-init` service before the apps start. It ensures the `accounts`, `catalog`, `reservation`, and `integration` databases exist even when the Postgres volume already exists.
+Compose runs a one-shot `postgres-init` service to create service databases, then each service runs `alembic upgrade head` before startup.
 
-The API Gateway is exposed locally at `http://localhost:8080` and proxies to Accounts, Catalog, and Reservation over the Compose network. For local development only, service docs are also exposed directly:
+### 3. Check health
 
-- Accounts: `http://localhost:8001/docs`
-- Catalog: `http://localhost:8002/docs`
-- Reservation: `http://localhost:8003/docs`
+```bash
+curl http://localhost:4422/health
+docker compose ps
+```
 
-In production, NGINX should expose only the Gateway. Frontend and analytics/billing services are still skeletons. The Integration service (port 8004) is fully implemented — it polls providers on a schedule and handles reservation callbacks — but is not proxied through the Gateway yet.
+### 4. Access the app
+
+- Frontend: `http://localhost:3322`
+- Gateway OpenAPI docs: `http://localhost:4422/docs`
+- RabbitMQ management: `http://localhost:12222`
+
+## Demo Bootstrap (not yet implemented!)
+
+For presentation setup, use the demo helper:
+
+```bash
+cp scripts/demo-bootstrap.env.example scripts/demo-bootstrap.env
+# edit scripts/demo-bootstrap.env and set DEMO_PROVIDER_API_KEY
+docker compose up -d --build
+./scripts/demo-bootstrap.sh
+```
+
+The script registers demo providers, uploads provider API configuration, registers/signs in a demo consumer, and waits until chargers appear through the Gateway `/points` endpoint.
+
+## Useful Commands
+
+Clean all Compose containers and data volumes:
+
+```bash
+docker compose down -v --remove-orphans
+```
+
+Rebuild without deleting database/RabbitMQ volumes:
+
+```bash
+docker compose up -d --build
+```
+
+Tail service logs:
+
+```bash
+docker compose logs -f gateway
+docker compose logs -f integration
+docker compose logs -f catalog
+```
+
+Inspect service databases:
+
+```bash
+docker compose exec postgres psql -U ev_user -d accounts
+docker compose exec postgres psql -U ev_user -d catalog
+```
